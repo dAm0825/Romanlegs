@@ -17,6 +17,7 @@ import {
   ChartNoAxesColumn,
   History,
   Phone,
+  FlaskConical,
 } from '@lucide/vue'
 import type { EmergencyMode } from './lib/safety'
 import { health } from './lib/api'
@@ -30,6 +31,7 @@ const menu = ref(false),
 const navigation = [
   { path: '/', label: '首页', icon: House },
   { path: '/scan', label: '风险检测', icon: ScanLine },
+  { path: '/lab', label: '反诈实验室', icon: FlaskConical },
   { path: '/practice', label: '情景演练', icon: MessagesSquare },
   { path: '/cases', label: '真实案例', icon: History },
   { path: '/academy', label: '反诈课堂', icon: BookOpen },
@@ -38,6 +40,7 @@ const navigation = [
 function active(path: string) {
   return (
     path === route.path ||
+    (path === '/lab' && route.path.startsWith('/lab/')) ||
     (path === '/scan' && route.path.startsWith('/report/')) ||
     (path === '/academy' && route.path === '/challenge')
   )
@@ -217,7 +220,7 @@ nav a,
 }
 .top-row {
   height: 76px;
-  gap: clamp(30px, 4.5vw, 74px);
+  gap: clamp(24px, 3.5vw, 58px);
 }
 .brand {
   gap: 9px;
@@ -229,7 +232,7 @@ nav a,
 }
 nav {
   height: 100%;
-  gap: clamp(19px, 2.1vw, 38px);
+  gap: clamp(16px, 1.8vw, 31px);
   white-space: nowrap;
 }
 nav a {
@@ -391,7 +394,7 @@ footer {
   color: var(--blue);
   font-weight: 550;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1220px) {
   .top-tools {
     gap: 15px;
   }

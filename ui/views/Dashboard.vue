@@ -14,6 +14,7 @@ import {
 } from '@lucide/vue'
 import { displayName, progress, dateText, account } from '../lib/store'
 import { milestones, activity, recommend } from '../lib/learning'
+import { ending, storyFor } from '../lib/lab/calls'
 import { courses } from '../lib/courses'
 import { isTopic, themes, practiceLink, art, courseLink } from '../lib/topics'
 import HistoryList from '../components/HistoryList.vue'
@@ -74,6 +75,16 @@ const records = computed(() => {
           ]
         : [],
     )
+  if (tab.value === '来电剧场')
+    return (p.calls || []).map((t) => {
+      const story = storyFor(t.story)
+      return {
+        title: story.name,
+        date: t.date,
+        result: ending(story, t.contact, t.action).title,
+        to: { path: '/lab/call', query: { record: t.id } },
+      }
+    })
   if (tab.value === '每日挑战')
     return p.challenges.map((t) => ({
       to: { path: '/challenge', query: { record: t.id } },
@@ -157,7 +168,7 @@ const records = computed(() => {
               <span>{{ i === 13 ? '今' : d.day }}</span>
             </div>
           </div>
-          <p class="fine mt">按保存在本机的报告、完整演练、挑战和已完成短课统计。</p>
+          <p class="fine mt">按保存在本机的报告、完整演练、剧场复盘、挑战和已完成短课统计。</p>
         </section>
         <section class="panel pad">
           <h2 class="block-title">
@@ -166,7 +177,7 @@ const records = computed(() => {
           </h2>
           <div class="tabs">
             <button
-              v-for="key in ['情景演练', '每日挑战', '反诈课堂']"
+              v-for="key in ['情景演练', '每日挑战', '反诈课堂', '来电剧场']"
               :key="key"
               :aria-pressed="tab === key"
               @click="tab = key"
@@ -178,7 +189,15 @@ const records = computed(() => {
             <p>还没有{{ tab }}记录</p>
             <RouterLink
               class="link"
-              :to="tab === '情景演练' ? '/practice' : tab === '每日挑战' ? '/challenge' : '/academy'"
+              :to="
+                tab === '情景演练'
+                  ? '/practice'
+                  : tab === '每日挑战'
+                    ? '/challenge'
+                    : tab === '来电剧场'
+                      ? '/lab/call'
+                      : '/academy'
+              "
             >
               开始{{ tab }}
               <ArrowRight />
@@ -465,6 +484,17 @@ const records = computed(() => {
   }
   .suggest h2 {
     font-size: 18px;
+  }
+}
+@media (max-width: 500px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .history .pill {
+    max-width: 46%;
+    white-space: normal;
+    text-align: center;
   }
 }
 </style>

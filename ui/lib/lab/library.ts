@@ -42,10 +42,28 @@ export const documents = library.flatMap((d) => {
 })
 export const layout = library.map((d) => (aliases[d.id] ? 2 : 1))
 export const weightsHash = '15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc'
+// A lone generic verb such as “冻结” should not recommend an unrelated case.
+const generic = new Set([
+  '冻结',
+  '保证金',
+  '客服',
+  '验证码',
+  '退款',
+  '任务',
+  '提现',
+  '押金',
+  '二维码',
+  '警察',
+  '公安',
+  '直接转账',
+  '核实',
+  '屏幕共享',
+  '银行卡',
+])
 export function lexical(text: string) {
   return library.map((item, index) => {
     const terms = item.terms.filter((k) => text.includes(k))
-    const mass = terms.reduce((n, k) => n + (k.length > 2 ? 1.4 : 1), 0)
+    const mass = terms.reduce((n, k) => n + (generic.has(k) ? 0.45 : k.length > 2 ? 1.4 : 1), 0)
     return { item, index, terms, mass }
   })
 }
@@ -60,7 +78,9 @@ export function retrieve(text: string, scores?: number[]) {
         (scores ? similarity : 0) + Math.min(row.mass, 4) * (scores ? 0.046 : 1) - (general ? 0.07 : 0)
       return { ...row, similarity, rank }
     })
-    .filter((r) => (scores ? (r.similarity >= 0.48 || r.mass > 0) && r.rank >= 0.43 : r.mass > 0))
+    .filter((r) =>
+      scores ? (r.similarity >= 0.48 || r.mass >= 0.85) && r.rank >= 0.43 : r.mass >= 0.85,
+    )
     .sort((a, b) => b.rank - a.rank)
   const first = ranked[0]
   if (!first) return []
@@ -72,7 +92,7 @@ export function retrieve(text: string, scores?: number[]) {
     (r) =>
       !picks.includes(r) &&
       r.item.category !== first.item.category &&
-      (r.mass >= 2 || (r.mass > 0 && r.rank >= first.rank - 0.05)),
+      (r.mass >= 2 || (r.mass >= 0.85 && r.rank >= first.rank - 0.05)),
   )
   if (rest) picks.push(rest)
   return picks

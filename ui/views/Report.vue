@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Download,
   Copy,
+  Puzzle,
   ShieldAlert,
   Sparkles,
   ChevronRight,
@@ -23,6 +24,13 @@ import { reportTone } from '../lib/triage'
 import { emergencySteps, linkedCases, type EmergencyMode, emergencyLabels } from '../lib/safety'
 import { scenarioFor, practiceLink, themes, courseFor, courseLink, art } from '../lib/topics'
 import { isModel } from '../lib/api'
+import { passFragment } from '../lib/lab/bridge'
+const router = useRouter()
+function openPuzzle() {
+  if (!report.value) return
+  passFragment('检测报告', report.value.source_message)
+  router.push('/lab')
+}
 const route = useRoute()
 const report = computed(() => getReport(String(route.params.id)))
 const scenario = computed(
@@ -147,6 +155,10 @@ const exportText = computed(() =>
       <div class="split">
         <div class="stack">
           <Signals :report="report" />
+          <button class="btn soft full" @click="openPuzzle">
+            <Puzzle :size="17" />
+            带入线索拼图，补充后续消息
+          </button>
           <section class="panel pad grounding">
             <h2 class="block-title">
               <BookOpenCheck />

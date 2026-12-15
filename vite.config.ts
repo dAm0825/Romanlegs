@@ -40,6 +40,8 @@ writeFileSync(
     readFileSync('ui/model/ort-license', 'utf8').trimEnd() +
     '\n\nBAAI/bge-small-zh-v1.5. ONNX conversion by Xenova.\nhttps://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781\n' +
     readFileSync('ui/model/bge-license', 'utf8').trimEnd() +
+    '\n\nSimulated training voices synthesized with MeloTTS-Chinese, standard speaker (MyShell.ai).\n' +
+    readFileSync('ui/model/melo-license', 'utf8').trimEnd() +
     '\n',
 )
 

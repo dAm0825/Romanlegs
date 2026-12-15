@@ -39,6 +39,14 @@ function randomItem(pool: Topic[]) {
           随机挑战
         </button>
       </div>
+      <RouterLink class="callout panel" to="/lab/call">
+        <img src="/art/ring.webp" width="58" alt="" />
+        <div>
+          <b>试试来电剧场</b>
+          <p>接听模拟来电，亲自选择核实渠道。</p>
+        </div>
+        <ChevronRight :size="18" />
+      </RouterLink>
       <div class="choices mb">
         <button
           v-for="k in ['全部', '入门', '进阶', '高阶', '未练习']"
@@ -77,6 +85,39 @@ function randomItem(pool: Topic[]) {
   </div>
 </template>
 <style scoped>
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(100deg, #f1ebff, #e7f1ff);
+  border-color: #e5e2ff;
+  margin-bottom: 18px;
+  padding: 10px 20px;
+}
+.callout p {
+  font-size: 14px;
+  color: var(--text);
+}
+.callout svg {
+  margin-left: auto;
+  color: var(--blue);
+}
+.callout:hover b {
+  color: var(--blue);
+}
+@media (max-width: 520px) {
+  .callout {
+    padding: 10px 12px;
+    gap: 9px;
+  }
+  .callout img {
+    width: 46px;
+  }
+  .callout p {
+    font-size: 12px;
+  }
+}
+
 .hall {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

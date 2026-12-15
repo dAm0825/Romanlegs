@@ -57,7 +57,7 @@ export function clearProgress() {
   const profile = progress.value.profile
   progress.value = { ...empty(), profile }
   temporary.value = undefined
-  notify('已清除当前身份的检测、学习、收藏和演练记录。')
+  notify('已清除当前身份的检测、学习、收藏、剧场和演练记录。')
 }
 export function toggleFavorite(id: string) {
   const list = progress.value.favorites

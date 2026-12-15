@@ -58,6 +58,18 @@ const tips = [
             </div>
           </div>
         </div>
+        <div class="panel pad link-list">
+          <RouterLink class="link" to="/lab">
+            <img src="/art/puzzle.webp" width="36" alt="" />
+            多条消息？试试线索拼图
+            <ArrowRight />
+          </RouterLink>
+          <RouterLink class="link" to="/lab/qr">
+            <img src="/art/code.webp" width="36" alt="" />
+            想先看看二维码的去向？
+            <ArrowRight />
+          </RouterLink>
+        </div>
         <HistoryList :limit="4" />
         <RouterLink class="link" to="/profile">
           隐私与记录设置
@@ -68,6 +80,19 @@ const tips = [
   </div>
 </template>
 <style scoped>
+.link-list {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.link-list a {
+  font-size: 14px;
+  max-width: 100%;
+}
+.link-list svg {
+  margin-left: auto;
+}
+
 .guide {
   position: relative;
   background: linear-gradient(140deg, #fff, #eaf4ff);

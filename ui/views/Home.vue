@@ -10,6 +10,7 @@ import {
   BookOpen,
   History,
 } from '@lucide/vue'
+import LabStrip from '../components/lab/LabStrip.vue'
 import Detector from '../components/Detector.vue'
 import TopicCard from '../components/TopicCard.vue'
 import { useNews } from '../lib/api'
@@ -54,6 +55,7 @@ const today = computed(() =>
       </div>
     </section>
     <div class="wrap home-content">
+      <LabStrip />
       <section>
         <div class="section-head">
           <h2>

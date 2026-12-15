@@ -5,6 +5,7 @@ import type { Progress } from './types'
 export function activity(p: Progress) {
   const times = [
     ...p.practice.map((r) => r.date),
+    ...(p.calls || []).map((r) => r.date),
     ...p.reports.map((r) => r.created_at),
     ...p.challenges.map((r) => r.date),
     ...Object.values(p.learnedAt),
@@ -63,6 +64,13 @@ export function milestones(p: Progress) {
   const unique = new Set(p.practice.map((t) => t.scenario)).size
   return [
     { icon: 'shield', label: '初次识别', desc: '保存首份检测报告', active: p.reports.length > 0 },
+    { icon: 'ring', label: '听声辨意', desc: '完成一通来电复盘', active: !!p.calls?.length },
+    {
+      icon: 'contact',
+      label: '多方求证',
+      desc: '完成 4 个来电剧本',
+      active: new Set(p.calls?.map((r) => r.story)).size >= 4,
+    },
     { icon: 'chat', label: '冷静应答', desc: '完成一场演练', active: unique > 0 },
     { icon: 'school', label: '勤学善思', desc: '完成 5 节短课', active: p.learning.length >= 5 },
     { icon: 'ticket', label: '举一反三', desc: '练习 3 个不同场景', active: unique >= 3 },
