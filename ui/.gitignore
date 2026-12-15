@@ -1,2 +1,6 @@
 public/ocr/
 public/licenses.txt
+public/semantic/vectors.bin
+public/semantic/stamp
+public/semantic/*.wasm
+public/semantic/*.mjs

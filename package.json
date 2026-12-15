@@ -11,10 +11,14 @@
     "check": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
     "@lucide/vue": "^1.91.0",
     "@tesseract.js-data/chi_sim": "^1.0.0",
+    "jsqr": "1.4.0",
+    "onnxruntime-web": "1.22.0",
     "tesseract.js": "^6.0.1",
     "tesseract.js-core": "^6.1.2",
+    "tldts": "7.6.8",
     "vue": "3.5.13",
     "vue-router": "4.5.1"
   },
