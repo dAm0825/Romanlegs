@@ -1,5 +1,5 @@
 import { request, isModel } from './api'
-import { linkedCases, urgent, leaked, emergencySteps, unsafeResponse } from './safety'
+import { linkedCases, crisisFor, type Crisis, emergencySteps, unsafeResponse } from './safety'
 import { scenarioFor, themes, type Topic } from './topics'
 import { courses } from './courses'
 import type { Advice, Message } from './types'
@@ -8,7 +8,7 @@ export interface Exchange extends Advice {
   question: string
   hidden: number
   topic?: Topic
-  help: boolean
+  help?: Crisis
   matches: string[]
 }
 export function inferTopic(text: string): Topic | undefined {
@@ -47,10 +47,7 @@ export async function guide(
       .map((t) => t.question)
       .join(' ')
   const topic = inferTopic(question) || previous.at(-1)?.topic
-  const help =
-    urgent.test(question) ||
-    leaked.test(question) ||
-    /止付|已经转账|转了钱|遭遇诈骗|已经泄露|如何报警/.test(question)
+  const help = crisisFor(question, previous.at(-1)?.question)
   const play = topic && themes[topic]
   const lesson = play && courses.find((c) => c.id === play.course)
   // Prefer evidence matching the current question over generic results from past turns.
@@ -67,9 +64,7 @@ export async function guide(
     isModel(result.provider) && !!result.answer.trim() && !unsafeResponse.test(result.answer)
   let answer = result.answer
   if (!useModel) {
-    if (help)
-      answer =
-        emergencySteps[leaked.test(question) && !urgent.test(question) ? 'access' : 'money'].join('\n')
+    if (help) answer = emergencySteps[help].join('\n')
     else if (/怎么拒绝|如何拒绝|怎么回|怎样回|拒绝话术/.test(question)) {
       answer =
         '可以直接结束对话。如果需要一句回复，可以这样说：\n“我不会在这里转账、共享屏幕或提供个人信息。我会通过' +

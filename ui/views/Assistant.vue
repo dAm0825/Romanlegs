@@ -21,7 +21,7 @@ import {
 import { useTask, configured, unavailable } from '../lib/api'
 import { copyText, draft, imageDraft } from '../lib/store'
 import { themes, isTopic, practiceLink, courseLink } from '../lib/topics'
-import { redact, urgent, leaked } from '../lib/safety'
+import { redact, crisisFor, crisisHint, type Crisis } from '../lib/safety'
 import { guide, inferTopic, type Exchange } from '../lib/guidance'
 import { useReading } from '../lib/speech'
 import Evidence from '../components/Evidence.vue'
@@ -58,9 +58,10 @@ const suggestions = computed(() =>
     : ['怎么核实身份？', '怎么拒绝对方？', '怎么留证？'],
 )
 const preview = computed(() => redact(input.value))
-const danger = computed(() => urgent.test(input.value) || leaked.test(input.value))
-function help() {
-  window.dispatchEvent(new Event('emergency'))
+const danger = computed(() => crisisFor(input.value, conversation.value.at(-1)?.question))
+const inFlight = computed(() => crisisFor(pending.value, conversation.value.at(-1)?.question))
+function help(mode?: Crisis) {
+  window.dispatchEvent(new CustomEvent('emergency', { detail: mode }))
 }
 function scroll() {
   nextTick(() => {
@@ -127,7 +128,7 @@ const currentTopic = computed(() => conversation.value.at(-1)?.topic || inferTop
                   : configured === null
                     ? '正在连接服务'
                     : configured
-                      ? '模型已配置 · 按实际回答标注来源'
+                      ? 'DeepSeek 已配置 · 请勿发送隐私'
                       : '本地模式 · 反诈知识库'
               }}
             </p>
@@ -160,9 +161,9 @@ const currentTopic = computed(() => conversation.value.at(-1)?.topic || inferTop
             {{ t.provider }}
             <small v-if="t.hidden">已隐藏 {{ t.hidden }} 处信息</small>
           </div>
-          <button v-if="t.help" class="alert crisis" @click="help">
+          <button v-if="t.help" class="alert crisis" @click="help(t.help)">
             <ShieldAlert :size="17" />
-            尽快联系银行并报警 · 查看步骤
+            {{ crisisHint[t.help] }} · 查看步骤
             <ChevronRight :size="15" />
           </button>
           <p class="reply">{{ t.answer }}</p>
@@ -197,8 +198,8 @@ const currentTopic = computed(() => conversation.value.at(-1)?.topic || inferTop
         </section>
         <div v-if="busy">
           <p class="user">{{ pending }}</p>
-          <button v-if="urgent.test(pending) || leaked.test(pending)" class="alert crisis" @click="help">
-            先联系银行止付并拨打 110 · 查看紧急帮助
+          <button v-if="inFlight" class="alert crisis" @click="help(inFlight)">
+            {{ crisisHint[inFlight] }} · 查看步骤
           </button>
           <div class="flex mt running">
             <LoaderCircle :size="18" class="spin" />
@@ -215,8 +216,8 @@ const currentTopic = computed(() => conversation.value.at(-1)?.topic || inferTop
           {{ error }}
           <button class="link" @click="ask()">重试</button>
         </div>
-        <button v-if="danger" @click="help" class="alert mb crisis">
-          如已转账，请立即联系银行止付并拨打 110。
+        <button v-if="danger" @click="help(danger)" class="alert mb crisis">
+          {{ crisisHint[danger] }} · 查看步骤
           <ChevronRight :size="16" />
         </button>
         <div class="box">
@@ -289,7 +290,7 @@ const currentTopic = computed(() => conversation.value.at(-1)?.topic || inferTop
           </RouterLink>
         </template>
       </section>
-      <button class="urgent flex" @click="help">
+      <button class="urgent flex" @click="help(danger || inFlight || conversation.at(-1)?.help)">
         <ShieldAlert :size="17" />
         已经转账或泄露信息？紧急帮助
       </button>

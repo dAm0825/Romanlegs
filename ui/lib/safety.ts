@@ -15,6 +15,13 @@ const filters: [string, RegExp][] = [
 ]
 export function redact(input: string) {
   const counts = new Map<string, number>()
+  // An applied privacy preview already contains placeholders. Count them once
+  // so the report keeps its masking summary without retaining the original.
+  for (const marker of input.matchAll(
+    /【(隐私|密文|邮箱|证件号|卡号|手机号|链接|短码|数字串)已隐藏】/g,
+  )) {
+    counts.set(marker[1], (counts.get(marker[1]) || 0) + 1)
+  }
   function mask(kind: string) {
     counts.set(kind, (counts.get(kind) || 0) + 1)
     return '【' + kind + '已隐藏】'
@@ -35,10 +42,39 @@ export function redact(input: string) {
 }
 export const unsafeResponse =
   /(?:https?:\/\/|www\.|\d{7,}|[a-z0-9-]+\.(?:com|cn|net)\b)|(?:请|必须|建议你|可以放心)(?:先|立即|把|将|向我|给我|直接|尝试|提供|输入|告诉我){0,3}(?:把验证码发给我|将验证码告诉|转账到|汇款至|支付解冻费|开启屏幕共享|提供验证码|扫描收款码|发给我验证码|告诉我密码)/i
-export const urgent =
-  /已经?(?:给.{0,8})?(?:转[了过账钱出给\d]|付[了过款给\d]|汇款|被盗刷|被骗|打款|支付)|钱转[了过]|被[骗盗][了刷]|我被骗|刚(?:才)?[转付汇给]了|如何止付|我(?:给.{1,8})?(?:转了|付了|汇了|打了钱)/
-export const leaked =
-  /(?:已经?|刚刚?|不小心)(?:把|向.{0,6})?.{0,6}(?:发[了给过]|给[了过]|泄露|提供|透[露漏]|开启|打开|分享|共享).{0,8}(?:验证码|支付密码|银行卡|密码|屏幕|身份证)|(?:密码|验证码|银行卡|证件号).{0,5}(?:发给他了|泄露了|被盗|给他了)|开[了启]屏幕共享了/
+const paid =
+  /已经?(?:给.{0,8})?(?:转[了过账钱出给\d]|付[了过款给\d]|汇款|被盗刷|被骗|打款|支付)|钱转[了过]|被[骗盗][了刷]|我被骗|刚(?:才)?[转付汇给]了|止付|我(?:给.{1,8})?(?:转了|付了|汇了|打了钱)|遭遇诈骗|如何报警|(?:转账|汇款|付款)(?:已)?成功|(?:刚刚?|已经?|不小心)(?:向|给).{1,8}(?:转了|付了|汇了)|转了钱/
+const exposed =
+  /(?:已经?|刚刚?|不小心)[^，。！？；\n]{0,8}(?:发[了给过]|给[了过]|泄露|提供|透[露漏]|开启|打开|分享|共享)[^，。！？；\n]{0,8}(?:验证码|支付密码|银行卡|密码|屏幕|身份证|信息)|(?:密码|验证码|动态码|银行卡|身份证|证件号|个人信息)(?:已经?|刚刚?|不小心)?(?:被|都|也|直接)?(?:发(?:了|出|过去了)|(?:发给|交给|给|告诉|提供给)[^，。！？；\n]{0,6}了|泄[漏露]了|被盗|填[了过])|(?:密码|验证码|动态码|银行卡|身份证|个人信息)(?:已经?|刚刚?|不小心)(?:被)?(?:发给|交给|泄[漏露]|给了|提供给)|(?:开了|打开了|开启了|正在|还在)(?:屏幕共享|共享屏幕|远程控制)|(?:屏幕共享|远程控制)(?:已经?|还在)(?:开启|打开|进行)|已经?泄[漏露]/
+export type Crisis = 'money' | 'access'
+// Surface the next safe step immediately, before the remote model answers.
+// Payment takes precedence when payment and a disclosure are both mentioned.
+export function crisisFor(text: string, previous = ''): Crisis | undefined {
+  const statement = text.replace(
+    /(?:尚未|没有|并未|还没|没|不曾)(?:把|将)?(?:验证码|密码|钱)?(?:转账|转钱|支付|付款|汇款|被骗|泄露|发给|发出|提供给|共享屏幕|开启屏幕共享)/g,
+    '',
+  )
+  if (paid.test(statement)) return 'money'
+  if (exposed.test(statement)) return 'access'
+  // A short follow-up may omit what was shared. Only use the last user's
+  // question and require a completed action, never an instruction from a sender.
+  if (
+    /验证码|密码|身份证|银行卡|动态码|个人信息/.test(previous) &&
+    /^(?:我)?(?:刚刚?|已经?|不小心)?(?:发给|交给|给|告诉|提供给)(?:他|她|对方|客服|骗子)了/.test(
+      statement,
+    )
+  )
+    return 'access'
+  if (
+    /转账|汇款|垫付|要钱|借钱|交钱/.test(previous) &&
+    /^(?:我)?(?:刚刚?|已经?|不小心)?(?:给.{1,6})?(?:转|付|汇)(?:过去|给他|给她|给对方)了/.test(statement)
+  )
+    return 'money'
+}
+export const crisisHint = {
+  money: '如已转账，尽快联系银行止付并拨打 110',
+  access: '立即停止共享，在可信设备上保护账户',
+}
 export const emergencySteps = {
   money: [
     '立即停止继续付款，联系银行或支付平台的官方客服申请紧急止付，尽快拨打 110 报警。',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   Sparkles,
@@ -21,7 +21,7 @@ import {
 import type { EmergencyMode } from './lib/safety'
 import { health } from './lib/api'
 import { account, displayName, logout, notification } from './lib/store'
-const Emergency = defineAsyncComponent(() => import('./components/Emergency.vue'))
+import Emergency from './components/Emergency.vue'
 const router = useRouter(),
   route = useRoute()
 const menu = ref(false),

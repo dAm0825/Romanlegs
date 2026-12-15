@@ -492,7 +492,7 @@ progress::-moz-progress-bar {
 }
 .orange {
   --tint: #ffefe4;
-  --accent: #c04b00;
+  --accent: #ad4100;
 }
 .empty {
   padding: 44px 20px;

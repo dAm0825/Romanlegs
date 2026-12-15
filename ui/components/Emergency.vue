@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { PhoneCall, ChevronRight } from '@lucide/vue'
-import { emergencySteps, emergencyLabels, modes, type EmergencyMode } from '../lib/safety'
+import { emergencySteps, emergencyLabels, modes, crisisHint, type EmergencyMode } from '../lib/safety'
 import Dialog from './Dialog.vue'
 defineEmits<{ close: [] }>()
 const props = defineProps<{ initial: EmergencyMode }>()
@@ -12,7 +12,7 @@ const mode = ref<EmergencyMode>(props.initial)
     <div class="alert urgent-card">
       <img src="/art/alarm.webp" alt="" width="66" />
       <div>
-        <strong>立即停止转账，尽快联系银行和警方</strong>
+        <strong>{{ mode === 'verify' ? '暂停操作，先核实对方身份' : crisisHint[mode] }}</strong>
         <p>如有资金损失或正受到威胁，请拨打 110。</p>
       </div>
     </div>

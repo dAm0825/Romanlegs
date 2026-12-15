@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ImagePlus,
@@ -17,7 +17,14 @@ import { redact, clues } from '../lib/safety'
 import { draft, imageDraft, saveReport, progress, notify } from '../lib/store'
 import { interpret, classify } from '../lib/triage'
 import type { RiskReport } from '../lib/types'
-import { useTask, request } from '../lib/api'
+import { useTask, request, configured } from '../lib/api'
+const PrivacyPreview = defineAsyncComponent(() => import('./PrivacyPreview.vue'))
+const previewOpen = ref(false)
+function applyPreview(text: string) {
+  previewOpen.value = false
+  load(text, imageDraft.value)
+  changed.value = true
+}
 const props = defineProps<{ compact?: boolean }>()
 const router = useRouter()
 const { busy, run, error, cancel } = useTask()
@@ -232,14 +239,21 @@ function onInput() {
       请先校对识别结果，删除姓名等隐私，再点击检测。
     </div>
     <div v-if="(draft || !compact) && !busy" class="under">
-      <span class="fine flex">
+      <button v-if="draft.trim()" class="fine flex preview-link" @click="previewOpen = true">
         <LockKeyhole :size="14" />
-        {{
-          localPreview
-            ? '将隐藏 ' + localPreview + ' 处疑似敏感信息'
-            : '提交前请删除真实姓名、密码等隐私'
-        }}
+        {{ configured === false ? '本地分析' : '可能由云端分析' }} ·
+        <b>脱敏预览{{ localPreview ? ' (' + localPreview + ')' : '' }}</b>
+      </button>
+      <span v-else class="fine flex">
+        <LockKeyhole :size="14" />
+        提交前请删除真实姓名、密码等隐私
       </span>
+      <PrivacyPreview
+        v-if="previewOpen"
+        :initial="cleaned.text"
+        @close="previewOpen = false"
+        @apply="applyPreview"
+      />
       <label class="checkbox">
         <input type="checkbox" v-model="retain" :disabled="busy" />
         本机保存报告
@@ -360,6 +374,16 @@ textarea {
 .under .fine {
   gap: 5px;
   color: #4e6381;
+}
+.preview-link {
+  min-height: 32px;
+}
+.preview-link b {
+  color: #1a53c2;
+  font-weight: 600;
+}
+.preview-link:hover b {
+  text-decoration: underline;
 }
 .checkbox {
   font-size: 13px;

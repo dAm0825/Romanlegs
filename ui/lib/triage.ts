@@ -1,6 +1,6 @@
 import { isModel } from './api'
 import type { Report } from './types'
-import { clues, emergencySteps, leaked, linkedCases, tone, urgent, unsafeResponse } from './safety'
+import { clues, crisisFor, emergencySteps, linkedCases, tone, unsafeResponse } from './safety'
 import { scenarioFor, themes } from './topics'
 
 type Signal = ReturnType<typeof clues>[number]
@@ -14,6 +14,8 @@ function cautionBefore(text: string, mark: Signal) {
   )
 }
 export function classify(text: string): Report['qualifier'] {
+  const crisis = crisisFor(text)
+  if (crisis) return crisis
   const marks = clues(text)
   const actions = marks.filter((m) => ['诱导付款', '索取隐私'].includes(m.label))
   const isolation = marks.some((m) => m.label === '切断核验')
@@ -23,9 +25,7 @@ export function classify(text: string): Report['qualifier'] {
     )
   const reminder =
     actions.length > 0 && actions.every((m) => cautionBefore(text, m)) && !asks && !isolation
-  if (reminder && !urgent.test(text)) return 'notice'
-  if (urgent.test(text)) return 'money'
-  if (leaked.test(text)) return 'access'
+  if (reminder) return 'notice'
   if (actions.length || isolation || asks) return 'request'
   if (
     /(?:学校|官方|奖学金|助学金|退款|订单)/.test(text) &&
