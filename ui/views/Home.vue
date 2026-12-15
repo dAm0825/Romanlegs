@@ -19,7 +19,7 @@ const today=computed(()=>progress.value.challenges.find(r=>new Date(r.date).toDa
  <div class="hero-copy">
  <div class="tagline"><Sparkles :size="18"/>AI 校园反诈助手</div>
  <h1>这条消息，<span>靠谱吗<svg viewBox="0 0 154 13" aria-hidden="true"><path d="M2 10Q72 -4 152 6Q129 7 121 11Q62 6 2 12Z" fill="currentColor"/></svg>？</span></h1>
- <p class="intro">让 AI 帮你拆解可疑话术，找到风险点，知道下一步怎么做。</p>
+ <p class="intro">AI 拆解可疑话术，标出风险，给你应对建议。</p>
  <Detector compact/>
  </div>
  </div>
@@ -46,7 +46,7 @@ const today=computed(()=>progress.value.challenges.find(r=>new Date(r.date).toDa
  <img src="/art/trophy.webp" width="158" loading="lazy" alt="">
  <h2>每日挑战</h2>
  <p v-if="today"><CheckCircle2 :size="16"/> 今日已完成 · 答对 {{today.correct}} / {{today.total}} 题</p>
- <p v-else><Clock3 :size="16"/> 10 道判断题 · 约 3 分钟</p>
+ <p v-else><Clock3 :size="16"/> 10 道选择题 · 约 3 分钟</p>
  <RouterLink to="/challenge" class="btn sm">{{today?'再次挑战':'开始挑战'}}<ArrowRight :size="16"/></RouterLink>
  </section>
  <section class="panel shortcuts">
@@ -101,7 +101,14 @@ aside{display:grid;grid-template-rows:auto auto 1fr;gap:18px}
 @media(min-width:1700px){picture img{object-fit:fill;width:1660px;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}}
 @media(max-width:1170px){.cards{gap:15px}.stage{min-height:453px;padding-block:39px 44px}.intro{font-size:14px}.hero-copy{width:51%}.feed{gap:18px}.article{gap:12px}.daily{padding:23px}}
 @media(max-width:1000px){picture img{object-position:55% center}.hero-copy{width:54%}.stage{min-height:423px}.intro{max-width:25em;line-height:1.75;margin-bottom:21px}.article h3{font-size:15px}.feed{grid-template-columns:1fr 320px}.daily img{width:32%;right:2%;top:27%}.daily p{font-size:13px}}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.feed{grid-template-columns:1fr}.home-content{padding-top:25px}.hero-copy{width:57%}picture img{object-position:50% 50%;height:89%;mask-image:linear-gradient(#000 84%,transparent)}.stage{padding-block:32px 40px}.daily img{top:7%;right:8%;width:145px}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.feed{grid-template-columns:1fr}.home-content{padding-top:25px}.hero-copy{width:53%}picture img{object-position:50% 50%;height:89%;mask-image:linear-gradient(#000 84%,transparent)}.stage{padding-block:32px 40px}.daily img{top:7%;right:8%;width:145px}}
+@media(min-width:761px) and (max-width:1150px){
+.hero{background:linear-gradient(125deg,#fafcff,#e1f3ff)}
+picture img{height:min(100%,40vw);object-position:62% center;mask-image:linear-gradient(#000 75%,transparent)}
+.hero-copy{width:53%}
+.stage{padding-block:33px 42px}
+}
+@media(min-width:601px) and (max-width:760px){.hero .stage{padding-top:39px}.hero .intro{margin-bottom:48px}.hero picture{height:252px}}
 @media(max-width:760px){.stage{padding-block:36px 26px;min-height:0}.hero-copy{width:100%;max-width:none}.hero{background:linear-gradient(115deg,#fff,#d8f0ff)}picture{height:285px;overflow:hidden;mask-image:linear-gradient(#000 56%,transparent 100%)}picture img{height:100%;width:100%;object-position:66% center;mask-image:none}.intro{width:51%;font-size:14px;margin-bottom:26px}.tagline{font-size:13px}h1{font-size:clamp(27px,4.7vw,36px);margin:10px 0 12px}.training-note{display:none}.section-head h2,.feed h2{font-size:21px}}
 @media(max-width:600px){.home-content{padding-top:20px;padding-bottom:35px}.cards{gap:12px}.feed{margin-top:22px}.article{gap:11px;padding:14px 0}.article .meta{font-size:11px;gap:3px}.case-icon{width:43px;border-radius:12px}.case-icon img{width:37px}.article h3{font-size:14px;margin-bottom:5px}.daily{padding:20px}.daily img{width:32%;right:4%;top:15%}.shortcuts a{font-size:14px;gap:6px}.shortcuts{padding:19px 0}.intro{display:none}.stage{padding-block:25px 30px}.tagline{font-size:12px;gap:5px}.tagline svg{width:15px}h1{font-size:clamp(30px,7.8vw,37px);line-height:1.28;margin:9px 0 22px;font-weight:800}h1 span{display:block;width:max-content}picture{height:199px;mask-image:linear-gradient(#000 70%,transparent)}picture img{object-position:68% center}.hero:after{height:30%}}
 @media(max-width:415px){picture{height:178px}picture img{object-position:68% center}.stage{padding-top:25px}}

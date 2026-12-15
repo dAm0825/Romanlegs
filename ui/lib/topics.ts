@@ -27,7 +27,7 @@ export function scenarioFor(category:string,text=''):Topic|undefined{
  if(/校园贷|注销贷款/.test(text))return 'loan'
  if(/冒充公检法|取保候审|警官证/.test(text))return 'authority'
  if(/游戏账号|游戏皮肤/.test(text))return 'game'
- if(/室友|同学借钱|朋友借钱/.test(text))return 'friend'
+ if(/室友|同学借钱|朋友借钱|我是你同学|我是你朋友|我是你的同学/.test(text))return 'friend'
  if(category==='虚假购物'&&!/票/.test(text))return undefined
  return categories[category]
 }

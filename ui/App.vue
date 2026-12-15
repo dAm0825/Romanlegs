@@ -2,6 +2,7 @@
 import {ref,watch,onMounted,onUnmounted,defineAsyncComponent} from 'vue'
 import {useRouter,useRoute} from 'vue-router'
 import {Sparkles,UserRound,ChevronDown,ShieldAlert,LogOut,Settings2,Menu,X,House,ScanLine,MessagesSquare,BookOpen,ChartNoAxesColumn,History,Phone} from '@lucide/vue'
+import type {EmergencyMode} from './lib/safety'
 import {health} from './lib/api'
 import {account,displayName,logout,notification} from './lib/store'
 const Emergency=defineAsyncComponent(()=>import('./components/Emergency.vue'))
@@ -18,7 +19,11 @@ function active(path:string){
  return path===route.path||(path==='/scan'&&route.path.startsWith('/report/'))||(path==='/academy'&&route.path==='/challenge')
 }
 function close(){menu.value=false;profile.value=false}
-function emergency(){close();urgent.value=true}
+const initial=ref<EmergencyMode>('money')
+function emergency(e:Event){
+ initial.value=e instanceof CustomEvent&&e.detail==='access'?'access':'money'
+ close();urgent.value=true
+}
 function escape(e:KeyboardEvent){if(e.key==='Escape')close()}
 function toggleProfile(){
  menu.value=false
@@ -68,7 +73,7 @@ onUnmounted(()=>{document.removeEventListener('keydown',escape);window.removeEve
  <button @click="emergency"><Phone :size="14"/>应急指引</button>
  </div></footer>
  <Transition name="toast"><div v-if="notification" class="toast" role="status">{{notification}}</div></Transition>
- <Emergency v-if="urgent" @close="urgent=false"/>
+ <Emergency v-if="urgent" :initial="initial" @close="urgent=false"/>
 </template>
 <style scoped>
 .top{background:rgba(255,255,255,.96);position:sticky;top:0;backdrop-filter:blur(18px);z-index:20;box-shadow:0 1px 0 #19356b0b}
@@ -84,7 +89,7 @@ nav a svg,.compact-link,.nav-trigger{display:none}
 .top-tools{margin-left:auto;gap:22px;flex:none;white-space:nowrap;font-size:14px;font-weight:550}
 .hotline,.ask-link,.account-button{gap:6px;min-height:40px}
 .hotline{color:#546079}.hotline svg{color:#f17553}.hotline:hover{color:#d6422b}
-.ask-link{background:linear-gradient(120deg,#e7f3ff,#eeedff);color:#325eed;border:1px solid #dee8ff;min-height:37px;padding:0 15px;border-radius:22px;font-weight:650}
+.ask-link{background:linear-gradient(120deg,#e7f3ff,#eeedff);color:#244ed3;border:1px solid #dee8ff;min-height:37px;padding:0 15px;border-radius:22px;font-weight:650}
 .ask-link:hover,.ask-link.router-link-active{background:#e1e8ff}
 .ask-link svg{fill:#416cff1e}
 .profile-anchor{position:relative}

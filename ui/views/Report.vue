@@ -5,13 +5,14 @@ import {ArrowLeft,ArrowRight,FileQuestion,BookOpenCheck,ClipboardList,Download,C
 import Evidence from '../components/Evidence.vue'
 import Signals from '../components/Signals.vue'
 import {getReport,dateText,copyText,download} from '../lib/store'
-import {tone,emergencySteps,linkedCases,urgent,type EmergencyMode,emergencyLabels,clues} from '../lib/safety'
+import {reportTone} from '../lib/triage'
+import {emergencySteps,linkedCases,type EmergencyMode,emergencyLabels} from '../lib/safety'
 import {scenarioFor,practiceLink,themes,courseFor,courseLink,art} from '../lib/topics'
 import {isModel} from '../lib/api'
 const route=useRoute()
 const report=computed(()=>getReport(String(route.params.id)))
-const scenario=computed(()=>report.value&&scenarioFor(report.value.category,report.value.source_message))
-const mode=ref<EmergencyMode>(report.value&&urgent.test(report.value.source_message)?'money':'verify')
+const scenario=computed(()=>report.value&&scenarioFor(report.value.raw?.category||report.value.category,report.value.source_message))
+const mode=ref<EmergencyMode>(report.value?.qualifier==='money'?'money':report.value?.qualifier==='access'?'access':'verify')
 const modes:EmergencyMode[]=['verify','access','money']
 const steps=computed(()=>{
  const v=[...emergencySteps[mode.value]]
@@ -21,8 +22,8 @@ const steps=computed(()=>{
 const tags=computed(()=>report.value?.redactions.map(item=>item.kind+' × '+item.count).join('、'))
 const total=computed(()=>steps.value.filter((_,i)=>report.value?.done.includes(mode.value+i)).length)
 const matches=computed(()=>report.value?linkedCases(report.value.related_cases,report.value.source_message,report.value.category):[])
-const blindSpot=computed(()=>report.value&&report.value.score<55&&clues(report.value.source_message).some(clue=>['索取隐私','诱导付款'].includes(clue.label)))
-function help(){window.dispatchEvent(new Event('emergency'))}
+
+function help(){window.dispatchEvent(new CustomEvent('emergency',{detail:mode.value}))}
 const reply=computed(()=>'我不会在这里转账、共享屏幕或提供验证码。有需要我会通过'+(scenario.value?themes[scenario.value].verify:'官方渠道')+'自行核实。')
 const exportText=computed(()=>report.value?[report.value.report_markdown,'', '## 我的处置清单 · '+emergencyLabels[mode.value],...steps.value.map((step,index)=>'- ['+(report.value!.done.includes(mode.value+index)?'x':' ')+'] '+step)].join('\n'):'')
 </script>
@@ -31,21 +32,24 @@ const exportText=computed(()=>report.value?[report.value.report_markdown,'', '##
  <div class="flex-between mb"><RouterLink to="/scan" class="back"><ArrowLeft/>重新检测</RouterLink>
  <div class="actions" v-if="report"><button class="link" @click="copyText(exportText)"><Copy/>复制报告</button><button class="link" @click="download('明辨-风险报告-'+report.id+'.md',exportText)"><Download/>保存报告</button></div></div>
  <template v-if="report">
- <section class="verdict panel" :class="tone(report.score)">
- <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle pathLength="100" cx="60" cy="60" r="53" :stroke-dasharray="report.score+' 100'"/></svg><div><strong>{{report.score}}</strong><small>风险指数</small></div></div>
+ <section class="verdict panel" :class="reportTone(report)">
+ <div v-if="report.raw" class="override"><ShieldAlert v-if="!['notice','context'].includes(report.qualifier||'')"/><ShieldCheck v-else/></div>
+ <div v-else class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle pathLength="100" cx="60" cy="60" r="53" :stroke-dasharray="report.score+' 100'"/></svg><div><strong>{{report.score}}</strong><small>风险指数</small></div></div>
  <div class="result"><div class="verdict-title"><h1>{{report.level}}</h1><b>{{report.category}}</b></div>
  <p>{{report.summary}}</p>
- <div class="meta"><span class="flex"><Sparkles v-if="isModel(report.provider)" :size="15"/><ShieldCheck v-else :size="15"/>{{isModel(report.provider)?'AI 辅助分析':'本地规则与知识库'}}</span> · {{dateText(report.created_at)}} <span v-if="tags">· 已隐藏 {{tags}}</span></div>
+ <div class="meta"><span class="flex"><Sparkles v-if="isModel(report.provider)" :size="15"/><ShieldCheck v-else :size="15"/>{{report.raw?'情境复核':isModel(report.provider)?'AI 辅助分析':report.provider==='本地安全提示'?report.provider:'本地规则与知识库'}}</span> · {{dateText(report.created_at)}} <span v-if="tags">· 已隐藏 {{tags}}</span></div>
  </div>
- <div class="report-meta"><span>报告编号 {{report.id}}</span><span>风险指数为规则分，非诈骗概率</span><b v-if="report.private">不留存，离开页面后失效</b></div>
+ <div class="report-meta"><span>报告编号 {{report.id}}</span><span v-if="!report.raw">风险指数为规则分，非诈骗概率</span><b v-if="report.private">不留存，离开页面后失效</b></div>
  </section>
- <div v-if="blindSpot" class="alert mb">虽然规则分较低，消息仍涉及资金或隐私操作。请先暂停，核实身份后再决定。</div>
+ 
  <div class="split">
  <div class="stack">
  <Signals :report="report"/>
  <section class="panel pad grounding">
  <h2 class="block-title"><BookOpenCheck/>判断依据</h2>
  <p class="analysis">{{report.explanation==='系统检测到：'?'上下文线索有限，无法确认对方身份或意图。请补充对方的原话和诉求后再次检测。':report.explanation}}</p>
+ <details v-if="report.modelNote" class="advice"><summary>AI 补充分析<ChevronDown :size="16"/></summary><p class="analysis mt">{{report.modelNote}}</p></details>
+ <details v-if="report.raw" class="advice"><summary>查看原始规则分<ChevronDown :size="16"/></summary><p class="fine mt">{{report.raw.score}} / 100 · {{report.raw.category}}。规则分来自关键词匹配，未充分考虑语境，不代表诈骗概率。本报告优先显示情境复核后的行动建议。</p></details>
  <details v-if="report.actions.length" class="advice">
  <summary>查看{{isModel(report.provider)?' AI ':''}}处置建议<ChevronDown :size="16"/></summary>
  <ol class="steps"><li v-for="(a,i) in report.actions" :key="i">{{a}}</li></ol>
@@ -82,6 +86,8 @@ const exportText=computed(()=>report.value?[report.value.report_markdown,'', '##
 .back{margin-bottom:0}
 .actions{gap:20px}
 .verdict{display:flex;align-items:center;gap:28px;padding:28px 32px;margin-bottom:24px;background:linear-gradient(105deg,var(--tint),white 72%)}
+.override{display:grid;place-items:center;border-radius:50%;width:clamp(62px,8vw,92px);aspect-ratio:1;color:var(--accent);background:#ffffffb0}
+.override svg{width:58%;height:58%}
 .dial{width:118px;position:relative;flex:none;text-align:center}
 .dial svg{width:100%;transform:rotate(-90deg);fill:none;stroke:var(--wash);stroke-width:8}
 .dial circle+circle{stroke:var(--accent);stroke-linecap:round;animation:draw .75s ease}
@@ -111,7 +117,7 @@ summary::-webkit-details-marker{display:none}
 .mini{font-weight:600;font-size:14px;color:var(--accent)}
 .practice img{position:absolute;bottom:10%;right:5%;width:36%;max-width:143px;z-index:-1}
 .practice h2{margin:8px 0 16px}
-@media(max-width:1050px){.report-meta{display:none}.verdict{padding:22px}.actions{gap:12px}.tabs button{padding-inline:5px}}
+@media(max-width:1050px){.report-meta{display:none}.report-meta:has(b){display:block}.report-meta:has(b) span{display:none}.verdict{padding:22px}.actions{gap:12px}.tabs button{padding-inline:5px}}
 @media(max-width:850px){.split>.stack:first-child{display:contents}.grounding{order:2}.report-meta{display:block;font-size:12px}.report-meta span:first-child{display:none}}
 @media(max-width:600px){.verdict{display:grid;gap:10px 16px;grid-template-columns:75px 1fr;padding:18px;margin-bottom:16px}.result{display:contents}.dial{width:75px}.dial strong{font-size:25px}.dial small{font-size:10px}.verdict-title{display:block}h1{font-size:23px}.verdict-title b{font-size:15px}.result p,.result .meta{grid-column:1/-1;margin:0}.result .meta{font-size:12px}.result p{font-size:14px}.practice img{max-width:115px}.report-meta{grid-column:1/-1}.report-meta b{display:block}.actions{gap:10px}.link,.back{font-size:12px}}
 </style>

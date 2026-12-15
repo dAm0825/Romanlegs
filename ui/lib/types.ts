@@ -19,10 +19,10 @@ export interface RiskReport {
  id:string; created_at:string; provider:string; category:string; score:number; level:string; summary:string; explanation:string;
  signals:{keyword:string;quote:string}[]; urgency_words:string[]; critical_actions:{title:string;explanation:string}[];
  actions:string[]; questions:string[]; related_cases:News[]; evidence:Knowledge[]; redactions:{kind:string;count:number}[];
- duration_ms:number; report_markdown:string
+ model_error?:string; duration_ms:number; boundary:string; report_markdown:string
 }
 export interface Report extends RiskReport {
- source_message:string; input:'text'|'image'; done:string[]; private?:boolean
+ source_message:string; input:'text'|'image'; done:string[]; modelNote?:string; qualifier?:'money'|'access'|'notice'|'request'|'context'; raw?:{score:number;category:string;level:string}; private?:boolean
 }
 export interface Question {id:string;category:string;question:string;options:string[]}
 export interface Detail {id:string;category:string;correct:boolean;selected:number;answer:number;explanation:string}

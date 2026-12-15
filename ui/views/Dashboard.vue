@@ -40,7 +40,11 @@ const records=computed(()=>{
  <div class="stack">
  <section class="panel pad">
  <div class="flex-between"><h2 class="block-title"><ChartNoAxesColumn/>近 14 天</h2><span class="fine mb">共 {{total}} 次活动</span></div>
- <div class="chart" role="img" :aria-label="days.map(d=>d.label+' '+d.count+'次').join('，')">
+ <div v-if="!total" class="first-steps">
+<img src="/art/growth.webp" alt="" width="78"/>
+<div><b>从第一次判断开始</b><p>每完成一次检测或学习，这里就会多一条记录。</p>
+<RouterLink to="/challenge" class="link">去做一次自测<ArrowRight/></RouterLink></div></div>
+ <div v-else class="chart" role="img" :aria-label="days.map(d=>d.label+' '+d.count+'次').join('，')">
  <div v-for="(d,i) in days" :key="i" class="column" :title="d.label+' · '+d.count+' 次'">
  <b v-if="d.count">{{d.count}}</b><div class="bar" :class="{active:d.count}" :style="{height:d.count?Math.max(6,d.count/max*112)+'px':'4px'}"></div>
  <span>{{i===13?'今':d.day}}</span>
@@ -93,6 +97,9 @@ const records=computed(()=>{
 .stats b{font-size:29px;line-height:1.24}
 .stats a>svg{margin-left:auto;color:#91a2b7}
 .stats a:hover,.history a:hover{color:var(--blue)}
+.first-steps{background:linear-gradient(125deg,#f2f6ff,#f0fcfa);display:flex;align-items:center;gap:22px;padding:28px;border-radius:14px;margin-bottom:14px}
+.first-steps p{color:var(--text);margin:5px 0 10px;font-size:14px}
+@media(max-width:600px){.first-steps{gap:10px;padding:14px}.first-steps img{width:57px}.first-steps p{font-size:13px}}
 .chart{display:flex;justify-content:space-between;gap:5px;min-height:175px;background:repeating-linear-gradient(to top,transparent 0 39px,#edf1f7 39px 40px);background-position:0 -34px}
 .column{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;flex:1;font-size:12px;color:var(--muted)}
 .column:last-child,.column b{color:var(--blue)}

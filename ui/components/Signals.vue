@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
-import {TextSearch,Lightbulb} from '@lucide/vue'
+import {computed,ref,defineAsyncComponent} from 'vue'
+import {TextSearch,Lightbulb,MessagesSquare} from '@lucide/vue'
 import {clues} from '../lib/safety'
 import type {Report} from '../lib/types'
+import {excerptAt} from '../lib/replay'
+import {scenarioFor} from '../lib/topics'
+const ReplayPrompt=defineAsyncComponent(()=>import('./ReplayPrompt.vue'))
+const replay=ref(false)
 const props=defineProps<{report:Report}>()
 const marks=computed(()=>{
  const text=props.report.source_message
  const list=clues(text)
+ if(props.report.qualifier==='notice'){
+ for(const m of list){m.label='提醒语境';m.tip='这句话在提醒你避免相关操作。重点看对方是否又要求你打开链接、转账或授权。'}
+ }
  for(const {keyword} of props.report.signals){
  const index=text.indexOf(keyword)
  if(index<0||list.some(m=>index<m.start+m.word.length&&index+keyword.length>m.start))continue
@@ -37,6 +44,8 @@ const counts=computed(()=>[...new Set(marks.value.map(m=>m.label))])
  <div v-if="choice" class="detail" aria-live="polite">
  <strong class="flex"><Lightbulb :size="17"/>{{choice.label}} · {{choice.word}}</strong>
  <p>{{choice.tip}}</p>
+ <button v-if="!['money','access','notice','context'].includes(report.qualifier||'')" class="link mt" @click="replay=true"><MessagesSquare/>拿这句话练习回应</button>
+ <ReplayPrompt v-if="replay" :topic="scenarioFor(report.raw?.category||report.category,report.source_message)" :initial="excerptAt(report.source_message,choice.start)" @close="replay=false"/>
  </div>
  <p v-else class="fine">未匹配到典型话术。身份、付款渠道和对方的要求仍需独立核实。</p>
  </section>
@@ -44,7 +53,7 @@ const counts=computed(()=>[...new Set(marks.value.map(m=>m.label))])
 <style scoped>
 .message{padding:18px 21px;background:#f6f8fc;border-radius:14px;font-size:16px;color:#324464;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto;line-height:2.12;margin:14px 0 17px}
 .message button{line-height:1.6;background:#ffe9cf;border-radius:4px;color:#994300;padding:0 2px;border-bottom:1px dashed #de853d}
-.message button:hover,.message button[aria-pressed=true]{background:#cc501a;color:white}
+.message button:hover,.message button[aria-pressed=true]{background:#bc4311;color:white}
 .detail{background:#f0f6ff;color:#30528c;border-radius:14px;padding:16px 19px;line-height:1.8;font-size:14px}
 .detail strong{color:#215ad2;margin-bottom:4px;gap:6px;font-size:15px}
 @media(max-width:600px){.message{padding:13px;font-size:15px}.detail{padding:14px}}

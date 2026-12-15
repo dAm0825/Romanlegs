@@ -3,8 +3,9 @@ import {computed,ref,nextTick} from 'vue'
 import {useRouter} from 'vue-router'
 import {ImagePlus,Clipboard,ScanLine,LoaderCircle,X,ShieldCheck,TriangleAlert,LockKeyhole,ChevronRight} from '@lucide/vue'
 import {samples} from '../lib/topics'
-import {redact,clues,urgent} from '../lib/safety'
+import {redact,clues} from '../lib/safety'
 import {draft,imageDraft,saveReport,progress,notify} from '../lib/store'
+import {interpret,classify} from '../lib/triage'
 import type {RiskReport} from '../lib/types'
 import {useTask,request} from '../lib/api'
 const props=defineProps<{compact?:boolean}>()
@@ -15,7 +16,12 @@ const dragging=ref(false),ocrStatus=ref(''),changed=ref(false)
 const retain=ref(progress.value.profile.save)
 const cleaned=computed(()=>redact(draft.value))
 const signals=computed(()=>[...new Set(clues(cleaned.value.text).map(x=>x.label))])
-const urgentHelp=computed(()=>urgent.test(draft.value))
+const instant=computed(()=>{
+ const all=clues(cleaned.value.text)
+ if(!all.length||classify(cleaned.value.text)==='notice')return ''
+ return (all.find(item=>item.label==='诱导付款'||item.label==='索取隐私')||all[0]).tip
+})
+const urgentHelp=computed(()=>['money','access'].includes(classify(draft.value)||''))
 const localPreview=computed(()=>cleaned.value.items.reduce((n,i)=>n+i.count,0))
 const sampleCount=computed(()=>props.compact?3:6)
 function load(text:string,image=false){
@@ -23,7 +29,7 @@ function load(text:string,image=false){
  draft.value=text;imageDraft.value=image;changed.value=false;error.value=''
  nextTick(()=>input.value?.focus({preventScroll:true}))
 }
-function help(){window.dispatchEvent(new Event('emergency'))}
+function help(){window.dispatchEvent(new CustomEvent('emergency',{detail:classify(draft.value)}))}
 async function paste(){
  try{
  if(!navigator.clipboard?.readText)throw new Error()
@@ -56,11 +62,11 @@ async function importFile(item?:File){
 function detect(){
  if(busy.value)return
  const {text,items}=cleaned.value
- if(text.length<8||draft.value.trim().length<8){error.value='请提供至少 8 个字符，最好包含对方的身份和具体要求。';input.value?.focus();return}
+ if(text.length<8||draft.value.trim().length<8){if(urgentHelp.value){help();return}error.value='请提供至少 8 个字符，最好包含对方的身份和具体要求。';input.value?.focus();return}
  if(draft.value.length>20000||text.length>20000){error.value='消息过长，请精简到 20,000 字以内。';return}
  ocrStatus.value=''
  run(signal=>request<RiskReport>('detect',{message:text},signal),r=>{
- saveReport({...r,redactions:[...items,...r.redactions],source_message:text,input:imageDraft.value?'image':'text',done:[],private:!retain.value})
+ saveReport(interpret({...r,redactions:[...items,...r.redactions],source_message:text,input:imageDraft.value?'image':'text',done:[],private:!retain.value}))
  draft.value='';imageDraft.value=false
  router.push('/report/'+r.id)
  })
@@ -70,7 +76,7 @@ function detect(){
  <div class="detector" :class="{compact}">
  <div class="writer" :class="{dragging}" @drop.prevent="importFile($event.dataTransfer?.files[0])" @dragover.prevent="dragging=true" @dragleave.self="dragging=false">
  <textarea ref="input" v-model="draft" :readonly="busy" aria-label="可疑消息内容" maxlength="20000"
- placeholder="粘贴可疑的聊天记录、短信，或上传截图…" @input="error='';changed=true;if(!draft)imageDraft=false" @paste="fromClipboard" @keydown.ctrl.enter.prevent="detect" @keydown.meta.enter.prevent="detect"></textarea>
+ placeholder="粘贴可疑聊天、短信，或上传截图…" @input="error='';changed=true;if(!draft)imageDraft=false" @paste="fromClipboard" @keydown.ctrl.enter.prevent="detect" @keydown.meta.enter.prevent="detect"></textarea>
  <button v-if="draft&&!busy" class="icon-button clear" aria-label="清空消息" @click="load('')"><X/></button>
  <div class="writer-actions">
  <input type="file" ref="file" accept="image/jpeg,image/png,image/webp" hidden @change="importFile(file?.files?.[0])">
@@ -86,14 +92,15 @@ function detect(){
  </div>
  <div class="drag" v-if="dragging">松开即可在本机识别截图</div>
  </div>
+ <div v-if="busy&&!ocrStatus&&instant&&!urgentHelp" class="note mt"><b>本机预检 · </b>{{instant}}</div>
  <div v-if="error" class="alert mt" role="alert">{{error}}</div>
- <div v-if="urgentHelp" class="alert mt flex-between"><span>如已转账，先联系银行止付并报警。</span><button class="link" @click="help">紧急帮助<ChevronRight/></button></div>
- <div v-if="imageDraft&&!changed" class="note mt"><TriangleAlert :size="16"/> 请先校对识别结果，删除姓名等隐私，再点击检测。</div>
- <div v-if="draft||!compact" class="under">
+ <div v-if="urgentHelp" class="alert mt flex-between"><span>{{classify(draft)==='access'?'请立即停止共享，保护账户安全。':'如已转账，先联系银行止付并报警。'}}</span><button class="link" @click="help">紧急帮助<ChevronRight/></button></div>
+ <div v-if="imageDraft&&!changed&&!busy" class="note mt"><TriangleAlert :size="16"/> 请先校对识别结果，删除姓名等隐私，再点击检测。</div>
+ <div v-if="(draft||!compact)&&!busy" class="under">
  <span class="fine flex"><LockKeyhole :size="14"/>{{localPreview?'将隐藏 '+localPreview+' 处疑似敏感信息':'提交前请删除真实姓名、密码等隐私'}}</span>
  <label class="checkbox"><input type="checkbox" v-model="retain" :disabled="busy"/>本机保存报告</label>
  </div>
- <div class="samples" v-if="!compact||!draft">
+ <div class="samples" v-if="(!compact||!draft)&&!busy">
  <span>{{compact?'试一试':'填入示例'}}</span>
  <button v-for="item in samples.slice(0,sampleCount)" :key="item.label" :disabled="busy" :aria-pressed="draft===item.text" @click="load(item.text)">{{item.label}}</button>
  </div>
@@ -114,6 +121,7 @@ textarea{font-size:16px;width:100%;display:block;background:transparent;line-hei
 .bar{width:1px;height:16px;background:#dfe6ee}
 .go{margin-left:auto;gap:9px;padding-inline:24px;font-size:16px;height:46px}
 .go svg{width:20px;height:20px;stroke-width:2.2}
+.alert .link{flex-shrink:0}
 .under{margin-top:12px;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .under .fine{gap:5px;color:#4e6381}.checkbox{font-size:13px}
 .samples{gap:10px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:#5d728e}

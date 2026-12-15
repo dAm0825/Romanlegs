@@ -2,7 +2,7 @@
 import {Trash2,ChevronRight,ScanLine,Clock3} from '@lucide/vue'
 import {computed,ref} from 'vue'
 import {progress,dateText,notify} from '../lib/store'
-import {tone} from '../lib/safety'
+import {reportTone} from '../lib/triage'
 import Dialog from './Dialog.vue'
 import type {Report} from '../lib/types'
 const props=defineProps<{limit?:number}>()
@@ -19,7 +19,7 @@ function remove(){
  <div class="flex-between"><h2 class="block-title"><Clock3/>检测记录</h2><span class="fine mb">本机 {{progress.reports.length}} 条</span></div>
  <div v-if="!list.length" class="no-history"><ScanLine/><h3>还没有检测记录</h3><p>保存的报告会出现在这里，最多保留最近 25 条。</p></div>
  <div v-for="r in list" :key="r.id" class="record">
- <RouterLink :to="'/report/'+r.id" :class="tone(r.score)">
+ <RouterLink :to="'/report/'+r.id" :class="reportTone(r)">
  <span class="pill">{{r.level}}</span>
  <div><strong>{{r.category}}</strong><p class="fine">{{dateText(r.created_at)}}</p></div>
  <ChevronRight :size="17"/>

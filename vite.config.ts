@@ -16,6 +16,6 @@ writeFileSync('ui/public/licenses.txt', licenses.map(name=>name+'\n'+readFileSyn
 export default defineConfig({
   root: 'ui',
   plugins:[vue()],
-  server: {host:'127.0.0.1', proxy:{ '/api': 'http://127.0.0.1:8012' }},
+  server: {host:'127.0.0.1', proxy:{ '/api': 'http://127.0.0.1:'+(process.env.PORT||'8000') }},
   build:{outDir:'../app',emptyOutDir:true, target:'es2020'},
 })

@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#152746;font-size:15px;line-height:1.6;font-synthesis-weight:auto;-webkit-font-smoothing:antialiased;--ink:#152746;--blue:#2563ec;--darkblue:#164ccd;--text:#415472;--muted:#64748d;--line:#e3eaf4;--shadow:0 5px 24px #23447508;--radius:20px;--page:#f7f9fd;--soft:#eff5ff;--bad:#c3352c;--good:#07856b}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#152746;font-size:15px;line-height:1.6;font-synthesis-weight:auto;-webkit-font-smoothing:antialiased;--ink:#152746;--blue:#235ee1;--darkblue:#164ccd;--text:#415472;--muted:#586b85;--line:#e3eaf4;--shadow:0 5px 24px #23447508;--radius:20px;--page:#f7f9fd;--soft:#eff5ff;--bad:#bc3429;--good:#06755e}
 body{margin:0;min-width:300px}
 body:has(dialog[open]){overflow:hidden}
 h1,h2,h3,h4,p,ul,ol,blockquote,figure{margin:0}
@@ -20,7 +20,7 @@ svg{flex-shrink:0;vertical-align:middle}
 .lucide{stroke-width:1.9}
 ::selection{background:#cee3ff;color:#182745}
 textarea{resize:vertical}
-::placeholder{color:#8997af;opacity:1}
+::placeholder{color:#657894;opacity:1}
 input[type=checkbox],input[type=radio]{width:17px;height:17px;accent-color:var(--blue);cursor:pointer;flex:none}
 progress{width:100%;height:8px;border:none;background:#e9effa;border-radius:12px;overflow:hidden;display:block;color:var(--blue);accent-color:var(--blue)}
 progress::-webkit-progress-bar{background:#e9effa}progress::-webkit-progress-value{background:linear-gradient(90deg,#3c85ff,#3455f4);border-radius:12px;transition:width .35s}
@@ -42,13 +42,13 @@ progress::-moz-progress-bar{background:var(--blue);border-radius:12px}
 .stack{display:grid;gap:22px;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
 .split{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(300px,1fr);gap:24px;align-items:start}
 .btn,.icon-button,.link,.back,.chip{transition:background .18s,color .18s,box-shadow .18s,transform .18s,border-color .18s}
-.btn{display:inline-flex;justify-content:center;min-height:46px;text-align:center;padding:10px 21px;border-radius:13px;font-size:15px;line-height:1.5;font-weight:600;white-space:nowrap;color:white;background:linear-gradient(115deg,#3082ff,#2659ed);box-shadow:0 5px 12px #2259f028}
+.btn{display:inline-flex;justify-content:center;min-height:46px;text-align:center;padding:10px 21px;border-radius:13px;font-size:15px;line-height:1.5;font-weight:600;white-space:nowrap;color:white;background:linear-gradient(115deg,#216be9,#2254ed);box-shadow:0 5px 12px #2259f028}
 .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 16px #2259f036;filter:saturate(1.15)}
 .btn:active:not(:disabled),.chip:active:not(:disabled){transform:scale(.98)}
 .btn.soft{background:#edf4ff;color:var(--blue);box-shadow:none}
 .btn.ghost{background:white;color:var(--text);border:1px solid #dfe6f1;box-shadow:none}
 .btn:is(.soft,.ghost):hover:not(:disabled){background:#e4efff;color:var(--blue);box-shadow:none}
-.btn.warn{background:#dc4638;box-shadow:none}
+.btn.warn{background:#c6382f;box-shadow:none}
 .btn.sm{font-size:14px;min-height:38px;padding:8px 14px;border-radius:10px}
 .icon-button{width:37px;height:37px;display:inline-grid;place-items:center;color:var(--muted);border-radius:50%;flex:none}
 .icon-button svg{width:20px;height:20px}
@@ -90,7 +90,7 @@ progress::-moz-progress-bar{background:var(--blue);border-radius:12px}
 .control{background:#fff;width:100%;color:var(--ink);font-size:15px;line-height:1.6;font-weight:400;min-height:46px;border:1px solid #dce4ef;border-radius:12px;padding:10px 14px;outline:none;transition:box-shadow .2s}
 .control:focus{box-shadow:0 0 0 3px #266bff15;border-color:#75a5ff}
 .checkbox{font-size:14px;color:var(--text);cursor:pointer;gap:6px}
-.alert,.note{font-size:14px;border-radius:12px;padding:13px 16px;line-height:1.75}
+.alert,.note{overflow-wrap:anywhere;font-size:14px;border-radius:12px;padding:13px 16px;line-height:1.75}
 .alert{background:#fff2ec;color:#ac3f20}
 .note{background:#eff6ff;color:#315886}
 .danger-text{color:var(--bad)}

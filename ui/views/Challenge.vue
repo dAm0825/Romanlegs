@@ -36,6 +36,13 @@ const review=computed(()=>onlyWrong.value?mistakes.value:grade.value?.details||[
 const original=computed(()=>Object.fromEntries(questions.value.map(q=>[q.id,q])) as Record<string,Question>)
 const todayDone=computed(()=>progress.value.challenges.find(c=>new Date(c.date).toDateString()===today.toDateString()))
 const resultShown=ref(!!historical)
+const correcting=ref(false)
+const fixes=ref<Record<string,number>>({})
+const mastered=computed(()=>mistakes.value.filter(d=>fixes.value[d.id]===d.answer).length)
+function correctAgain(){
+ correcting.value=true;fixes.value={};onlyWrong.value=true
+ window.scrollTo({top:0})
+}
 function jump(index:number){cursor.value=index;error.value='';window.scrollTo({top:0})}
 function choose(i:number){if(!busy.value)answers.value[current.value.id]=i}
 function submit(){
@@ -48,7 +55,7 @@ function submit(){
  window.scrollTo({top:0})
  })
 }
-function restart(){variant.value++;grade.value=undefined;answers.value={};onlyWrong.value=false;jump(0)}
+function restart(){correcting.value=false;variant.value++;grade.value=undefined;answers.value={};onlyWrong.value=false;jump(0)}
 watch(grade,()=>window.scrollTo({top:0}))
 </script>
 <template>
@@ -61,23 +68,44 @@ watch(grade,()=>window.scrollTo({top:0}))
  <img src="/art/trophy.webp" alt="" width="132"/>
  <div><p class="meta">{{resultShown?'历史挑战':'本次挑战'}} · 正确 {{grade.correct}} / {{grade.total}} 题</p>
  <h1>{{grade.level}}</h1>
- <div class="actions"><button class="btn sm" @click="restart"><RotateCcw :size="16"/>再来一组</button><RouterLink to="/dashboard" class="link">成长记录<ChevronRight/></RouterLink></div></div>
+ <div class="actions"><button class="btn sm" @click="restart"><RotateCcw :size="16"/>再练一遍</button><RouterLink to="/dashboard" class="link">成长记录<ChevronRight/></RouterLink></div></div>
  <div class="score"><strong>{{grade.score}}</strong> 分</div>
  </section>
+ <div v-if="mistakes.length" class="panel correction">
+ <div>
+ <b>{{correcting?'已订正 '+mastered+' / '+mistakes.length+' 题':'有 '+mistakes.length+' 道错题'}}</b>
+ <p class="fine">{{correcting?'订正不会改变原成绩。':'先隐藏答案，再试一次。'}}</p>
+ </div>
+ <button v-if="!correcting" class="btn soft sm" @click="correctAgain">重练错题</button>
+ <button v-else class="btn soft sm" @click="correcting=false">返回解析</button>
+ </div>
  <div class="result-title flex-between">
- <h2>逐题复盘</h2><div class="tabs">
+ <h2>{{correcting?'错题订正':'逐题复盘'}}</h2><div v-if="!correcting" class="tabs">
  <button :aria-pressed="!onlyWrong" @click="onlyWrong=false">全部 {{grade.total}}</button>
  <button :aria-pressed="onlyWrong" @click="onlyWrong=true">错题 {{mistakes.length}}</button>
  </div></div>
  <div class="stack">
  <div v-if="!review.length" class="panel empty"><CheckCircle2/>全部答对了！<button class="link" @click="onlyWrong=false">查看所有解析</button></div>
  <section class="panel pad detail" v-for="d in review" :key="d.id">
+ <div v-if="correcting">
+ <span class="pill">{{d.category}}</span>
+ <h3>{{original[d.id]?.question}}</h3>
+ <div class="options">
+ <button v-for="(line,idx) in original[d.id]?.options" :key="idx" class="option" :aria-pressed="fixes[d.id]===idx" :disabled="fixes[d.id]===d.answer&&idx!==d.answer" @click="fixes[d.id]=Number(idx)">
+ <span>{{'ABCD'[Number(idx)]}}</span>{{line}}</button>
+ </div>
+ <div v-if="fixes[d.id]!==undefined" aria-live="polite">
+ <p v-if="fixes[d.id]===d.answer" class="ok">已订正 · {{d.explanation}}</p>
+ <p v-else class="alert">这个选择仍有风险。想一想，怎样才能不依赖对方提供的信息？</p>
+ </div>
+ </div>
+ <template v-else>
  <div class="flex-between"><span class="pill" :class="d.correct?'mint':'danger'">{{d.correct?'答对了':'需复习'}} · {{d.category}}</span>
  <RouterLink class="link" :to="courseLink(courseFor(d.category,original[d.id]?.question))"><BookOpen/>相关短课</RouterLink></div>
  <h3>{{original[d.id]?.question}}</h3>
  <p v-if="!d.correct" class="danger-text">你的选择 · {{original[d.id]?.options[d.selected]}}</p>
  <p class="ok">正确选项 · {{original[d.id]?.options[d.answer]}}</p>
- <p class="note">{{d.explanation}}</p>
+ <p class="note">{{d.explanation}}</p></template>
  </section>
  </div>
  </template>
@@ -127,7 +155,7 @@ watch(grade,()=>window.scrollTo({top:0}))
 .option[aria-pressed=true] span,.numbers button[aria-current=true]{color:white;background:var(--blue)}
 .numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 .numbers button{height:41px}
-.numbers .answered{background:#e4f8f0;color:var(--good)}
+.numbers .answered{background:#e4f8f0;color:#086552}
 .numbers button:hover{box-shadow:0 0 0 2px #8ab7fe}
 .reward{background:linear-gradient(120deg,#fff8ea,#fff0d0);padding:15px;margin-top:23px;border-radius:16px;display:flex;align-items:center;gap:18px;color:#965311;font-size:14px}
 .reward b{font-size:18px}
@@ -136,6 +164,8 @@ watch(grade,()=>window.scrollTo({top:0}))
 .summary .actions{gap:20px}
 .score{margin-left:auto;color:var(--blue);padding-right:30px}
 .score strong{font-size:56px;line-height:1}
+.correction{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 24px;margin-top:14px}
+.correction b{font-size:16px}
 .result-title{margin:32px 0 18px}
 .tabs{min-width:180px}
 .detail h3{line-height:1.75;margin:12px 0 18px}

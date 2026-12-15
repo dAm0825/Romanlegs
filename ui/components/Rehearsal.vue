@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {computed,ref,nextTick,watch} from 'vue'
 import {ArrowLeft,ArrowRight,RefreshCw,RotateCcw,Lightbulb,Send,LoaderCircle,Check,BookOpen,Volume2,VolumeX,ShieldCheck,PhoneOff,Sparkles,Undo2,TriangleAlert} from '@lucide/vue'
+import {useRoute} from 'vue-router'
+import {takeExcerpt} from '../lib/replay'
 import {themes,art,courseLink,type Topic} from '../lib/topics'
 import {useScenarios,request,useTask,configured} from '../lib/api'
 import {progress} from '../lib/store'
@@ -11,6 +13,7 @@ import Dialog from './Dialog.vue'
 import type {Feedback} from '../lib/types'
 const props=defineProps<{topic:Topic}>()
 const theme=themes[props.topic]
+const excerpt=useRoute().query.from==='excerpt'?takeExcerpt(props.topic):''
 const {data:scenarios,error:loadError,load}=useScenarios()
 const {busy,error,run,cancel}=useTask()
 const {toggle,possible,stop,reading}=useReading()
@@ -20,7 +23,7 @@ const turns=ref<Turn[]>([]),input=ref(''),retry=ref<Turn>(),confirm=ref(false),h
 const len=computed(()=>turns.value.length)
 const turn=computed(()=>Math.min(2,len.value))
 const latest=computed(()=>turns.value.at(-1))
-const incoming=computed(()=>latest.value?.next||scenario.value?.opening||'')
+const incoming=computed(()=>latest.value?.next||excerpt||scenario.value?.opening||'')
 const score=computed(()=>len.value?Math.round(turns.value.reduce((sum,t)=>sum+t.points,0)/len.value):0)
 const log=ref<HTMLElement>(),compose=ref<HTMLTextAreaElement>(),coach=ref<HTMLElement>()
 let session=Date.now()
@@ -77,13 +80,13 @@ function fill(){input.value=script(props.topic,turn.value);compose.value?.focus(
  <div v-else-if="!scenario" class="empty"><LoaderCircle class="spin"/>正在载入场景</div>
  <template v-else-if="!finished">
  <div class="page-title">
- <div class="flex"><h1>{{theme.title}}</h1><span class="pill" :class="theme.tint">模拟对话</span></div>
+ <div class="flex"><h1>{{theme.title}}</h1><span class="pill" :class="theme.tint">{{excerpt?'原句演练':'模拟对话'}}</span></div>
  <div class="timeline"><div v-for="(phase,i) in phases" :key="phase" :class="{on:i<=turn}"><b><Check v-if="i<turn" :size="14"/><template v-else>{{i+1}}</template></b>{{phase}}</div></div>
  </div>
  <div class="arena split">
  <section class="panel chat">
  <div class="chat-head flex-between">
- <div class="flex"><img :src="art(theme.art)" width="52" alt=""/><div><h2>{{theme.role}}</h2><p class="fine">虚构角色 · 第 {{turn+1}} / 3 轮</p></div></div>
+ <div class="flex"><img :src="art(theme.art)" width="52" alt=""/><div><h2>{{theme.role}}</h2><p class="fine">{{excerpt&&!len?'你的原句':'虚构角色'}} · 第 {{turn+1}} / 3 轮</p></div></div>
  <button class="chip end" :disabled="busy" @click="complete"><PhoneOff/>结束对话</button>
  </div>
  <div ref="log" class="conversation" aria-live="polite">

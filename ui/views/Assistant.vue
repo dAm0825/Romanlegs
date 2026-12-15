@@ -2,10 +2,10 @@
 import {computed,nextTick,ref} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowUp,ArrowRight,BookOpen,ChevronRight,Clipboard,LoaderCircle,MessagesSquare,Plus,ScanLine,ShieldAlert,Sparkles,Volume2,VolumeX,Quote,LockKeyhole} from '@lucide/vue'
-import {useTask,configured} from '../lib/api'
+import {useTask,configured,unavailable} from '../lib/api'
 import {copyText,draft,imageDraft} from '../lib/store'
 import {themes,isTopic,practiceLink,courseLink} from '../lib/topics'
-import {redact,urgent} from '../lib/safety'
+import {redact,urgent,leaked} from '../lib/safety'
 import {guide,inferTopic,type Exchange} from '../lib/guidance'
 import {useReading} from '../lib/speech'
 import Evidence from '../components/Evidence.vue'
@@ -19,9 +19,9 @@ const context=isTopic(route.query.topic)?themes[route.query.topic].title:'可疑
 const initial=route.query.context==='money'?'遇到'+context+'，已经转账了，怎么紧急止付？':route.query.context==='access'?'遇到'+context+'，已经泄露信息了，如何保护账户？':route.query.context==='verify'?'遇到'+context+'，怎样核实对方身份？':''
 const input=ref(initial)
 const prompts=['客服让我开屏幕共享退款，靠谱吗？','兼职返了 20 元，现在要垫付怎么办？','室友发来熟悉的语音借钱，怎么核实？','我已经转账了，怎么止付？']
-const suggestions=computed(()=>conversation.value.at(-1)?.help?['需要保留哪些证据？','如何保护账户？']:['怎么核实对方身份？','怎么拒绝对方？','需要保留哪些证据？'])
+const suggestions=computed(()=>conversation.value.at(-1)?.help?['需要保留哪些证据？','如何保护账户？']:['怎么核实身份？','怎么拒绝对方？','怎么留证？'])
 const preview=computed(()=>redact(input.value))
-const danger=computed(()=>urgent.test(input.value))
+const danger=computed(()=>urgent.test(input.value)||leaked.test(input.value))
 function help(){window.dispatchEvent(new Event('emergency'))}
 function scroll(){
  nextTick(()=>{if(log.value)log.value.scrollTop=log.value.scrollHeight})
@@ -57,7 +57,7 @@ const currentTopic=computed(()=>conversation.value.at(-1)?.topic||inferTopic(inp
  <section class="panel bot">
  <div class="flex-between head">
  <div class="flex"><img src="/art/buddy.webp" alt="" width="43"/><div><h1>小辨 · AI 助手</h1>
- <p class="fine">{{configured===null?'核验服务状态中':configured?'模型已配置 · 按实际回答标注来源':'本地模式 · 反诈知识库'}}</p></div></div>
+ <p class="fine">{{unavailable?'暂未连接到服务':configured===null?'正在连接服务':configured?'模型已配置 · 按实际回答标注来源':'本地模式 · 反诈知识库'}}</p></div></div>
  <button class="chip" @click="conversation.length||input||busy?confirm=true:startOver()"><Plus/>新对话</button>
  </div>
  <div class="stream" ref="log" role="log" aria-label="本次对话" aria-live="polite">
@@ -84,7 +84,7 @@ const currentTopic=computed(()=>conversation.value.at(-1)?.topic||inferTopic(inp
  </section>
  <div v-if="busy">
  <p class="user">{{pending}}</p>
- <button v-if="urgent.test(pending)" class="alert crisis" @click="help">先联系银行止付并拨打 110 · 查看紧急帮助</button>
+ <button v-if="urgent.test(pending)||leaked.test(pending)" class="alert crisis" @click="help">先联系银行止付并拨打 110 · 查看紧急帮助</button>
  <div class="flex mt running"><LoaderCircle :size="18" class="spin"/>正在检索资料，整理核验建议… <button class="link" @click="interrupt">取消</button></div>
  </div>
  </div>
@@ -95,7 +95,7 @@ const currentTopic=computed(()=>conversation.value.at(-1)?.topic||inferTopic(inp
  <div v-if="error" role="alert" class="alert mb">{{error}} <button class="link" @click="ask()">重试</button></div>
  <button v-if="danger" @click="help" class="alert mb crisis">如已转账，请立即联系银行止付并拨打 110。<ChevronRight :size="16"/></button>
  <div class="box">
- <textarea ref="composer" v-model="input" :readonly="busy" maxlength="1500" aria-label="咨询内容" placeholder="描述你的疑问，请勿填写真实个人信息…" @input="error=''" @keydown.enter.exact="!$event.isComposing&&($event.preventDefault(),ask())"></textarea>
+ <textarea ref="composer" v-model="input" :readonly="busy" maxlength="1500" aria-label="咨询内容" placeholder="说说你的疑问，注意保护隐私…" @input="error=''" @keydown.enter.exact="!$event.isComposing&&($event.preventDefault(),ask())"></textarea>
  <button class="btn" aria-label="发送问题" :disabled="busy||!input.trim()" @click="ask()"><ArrowUp/></button>
  </div>
  <p class="fine privacy"><LockKeyhole :size="13"/>{{preview.items.length?'发送前将隐藏检测到的敏感信息':'本页不保存对话。回答仅供参考，请独立核实。'}}</p>
@@ -150,7 +150,7 @@ const currentTopic=computed(()=>conversation.value.at(-1)?.topic||inferTopic(inp
 .box textarea{flex:1;min-width:0;resize:none;border:none;outline:none;font-size:16px;height:65px}
 .box .btn{border-radius:50%;width:42px;height:42px;min-height:42px;padding:0;flex:none}
 .privacy{font-size:12px;text-align:center;margin-top:10px}.privacy svg{margin-right:4px}
-.followups{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:thin}
+.followups{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;overflow-x:auto;scrollbar-width:thin}
 .followups .chip,.turn .chip{font-size:13px;min-height:32px;padding:5px 12px}
 .user,.reply{line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{width:fit-content;max-width:81%;padding:11px 17px;margin:0 0 20px auto;background:#2666ea;color:white;border-radius:16px 4px 16px 16px}
@@ -166,5 +166,5 @@ const currentTopic=computed(()=>conversation.value.at(-1)?.topic||inferTopic(inp
 .quick:hover{color:var(--blue)}
 .urgent{justify-content:center;color:#bb4724}
 @media(max-width:900px){.assistant{grid-template-columns:minmax(0,1fr);padding:18px 0}.aside{display:none}.bot{height:calc(100dvh - 101px);min-height:535px}}
-@media(max-width:620px){.assistant{width:100%;padding:0}.bot{height:calc(100dvh - 60px);min-height:480px;border:0;border-radius:0}.head{padding:12px 17px}.head img{width:36px}.head h1{font-size:16px}.head .fine{font-size:11px}.stream{padding:17px}.welcome img{width:66px;margin:6px 0 15px}.welcome h2{font-size:22px}.welcome p{font-size:14px;margin:8px 0 19px}.prompts{grid-template-columns:1fr;gap:9px}.prompts button{font-size:13px;padding:12px}.bottom{padding:9px 15px 12px}.box{padding:10px 12px}.box .btn{height:37px;width:37px;min-height:37px}.box textarea{height:52px}.privacy{font-size:11px;margin-top:6px}.reply{font-size:15px}.head .chip{font-size:12px}.user{max-width:90%}}
+@media(max-width:620px){.assistant{width:100%;padding:0}.bot{height:calc(100dvh - 60px);min-height:480px;border:0;border-radius:0}.head{padding:12px 17px}.head img{width:36px}.head h1{font-size:16px}.head .fine{font-size:11px}.stream{padding:17px}.welcome img{width:66px;margin:6px 0 15px}.welcome h2{font-size:22px}.welcome p{font-size:14px;margin:8px 0 19px}.prompts{grid-template-columns:1fr;gap:9px}.prompts button{font-size:13px;padding:12px}.bottom{padding:9px 15px 12px}.box{padding:10px 12px}.box .btn{height:37px;width:37px;min-height:37px}.box textarea{height:52px}.privacy{font-size:11px;margin-top:6px}.reply{font-size:15px}.head .chip{font-size:12px}.user{max-width:90%}.followups{gap:6px}.followups .chip{padding:4px 8px;font-size:12px}}
 </style>

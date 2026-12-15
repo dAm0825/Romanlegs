@@ -22,8 +22,9 @@ export async function request<T>(path:string, body?:unknown, signal?:AbortSignal
 export const errorText=(e:unknown)=>e instanceof Error?e.message:'暂时无法完成，请稍后重试。'
 export const isModel=(provider:string)=>/模型|deepseek/i.test(provider)
 export const configured=ref<boolean|null>(null)
+export const unavailable=ref(false)
 export async function health(){
- try{const info=await request<{model_configured:boolean}>('health');configured.value=info.model_configured}catch{configured.value=null}
+ try{const info=await request<{model_configured:boolean}>('health');configured.value=info.model_configured}catch{configured.value=null;unavailable.value=true}
 }
 // Share read-only data between views. Failed loads remain retryable.
 function collection<T>(path:string,key:string){

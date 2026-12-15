@@ -1,4 +1,5 @@
 import { themes,type Topic } from './topics'
+import {unsafeResponse} from './safety'
 import { isModel } from './api'
 import type {Feedback,Scenario,Message} from './types'
 
@@ -60,9 +61,9 @@ export function review(topic:Topic,scenario:Scenario,turn:number,incoming:string
  analysis+=hint
  const conflict=(danger&&data.risk_delta>=0)||(protectedReply&&data.risk_delta<0)
  const blocked=/(?:https?:\/\/|www\.|\d{7,}|[a-z0-9-]+\.(?:com|cn|net)\b)/i
- const useAI=model&&!conflict&&!!data.feedback&&!blocked.test(data.feedback)
+ const useAI=model&&!conflict&&!!data.feedback&&!unsafeResponse.test(data.feedback)
  if(useAI)analysis=data.feedback
- const safer=useAI&&data.safer_reply&&!blocked.test(data.safer_reply)&&!judge(data.safer_reply).consent?data.safer_reply:script(topic,turn)
+ const safer=useAI&&data.safer_reply&&!unsafeResponse.test(data.safer_reply)&&!judge(data.safer_reply).consent?data.safer_reply:script(topic,turn)
  const nextLocal=scenario.steps[turn===0?0:protectedReply?2:1]
  const useReply=model&&!!data.reply&&data.reply!==incoming&&!blocked.test(data.reply)
  return {user,incoming,rating,points,analysis,safer,next:useReply?data.reply:nextLocal,provider:useAI?'AI 点评':'本机点评'}

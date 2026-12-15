@@ -4,7 +4,8 @@ import {PhoneCall,ChevronRight} from '@lucide/vue'
 import {emergencySteps,emergencyLabels,modes,type EmergencyMode} from '../lib/safety'
 import Dialog from './Dialog.vue'
 defineEmits<{close:[]}>()
-const mode=ref<EmergencyMode>('money')
+const props=defineProps<{initial:EmergencyMode}>()
+const mode=ref<EmergencyMode>(props.initial)
 </script>
 <template>
  <Dialog title="紧急帮助" @close="$emit('close')">
