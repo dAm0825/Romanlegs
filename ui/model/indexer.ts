@@ -21,8 +21,10 @@ export async function prepareIndex() {
     ].join('\n'),
   )
   const file = root + 'vectors.bin'
-  for (const file of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs'])
-    copyFileSync('node_modules/onnxruntime-web/dist/' + file, root + file)
+  const runtime = 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded'
+  copyFileSync(runtime + '.wasm', root + 'ort-wasm-simd-threaded.wasm')
+  const loader = readFileSync(runtime + '.mjs', 'utf8').replace(/^[ \t]+$/gm, '')
+  writeFileSync(root + 'ort-wasm-simd-threaded.mjs', loader)
   if (
     existsSync(file) &&
     existsSync(root + 'stamp') &&
