@@ -9,6 +9,8 @@ export const themes={
  investment:{art:'growth',tint:'mint',title:'高收益投资',tag:'虚假理财',hint:'跟着群友稳赚不赔？',role:'社群投资顾问',level:3,course:'investment',verify:'持牌金融机构的官方客服'},
  merch:{art:'gift',tint:'rose',title:'免费周边',tag:'追星福利',hint:'拿签名专辑先做任务？',role:'粉丝群管理员',level:1,course:'fan-benefit',verify:'主办方的认证账号'},
  loan:{art:'chat',tint:'mint',title:'注销校园贷',tag:'征信恐吓',hint:'消除记录要先借款？',role:'自称金融客服的人',level:3,course:'loan',verify:'金融机构官方客服或征信中心'},
+ voice:{art:'support',tint:'iris',title:'AI 拟声求助',tag:'合成语音',hint:'听到熟悉声音就可信？',role:'自称同学的来电者',level:3,course:'voice',verify:'通讯录中的原号码或当面沟通'},
+ tool:{art:'shield',tint:'sky',title:'AI 工具内测',tag:'仿冒应用',hint:'免费助手索要权限？',role:'校园工具推广员',level:2,course:'tool',verify:'学校信息中心或官方应用商店'},
 }
 export type Topic=keyof typeof themes
 export const topicIDs=Object.keys(themes) as Topic[]
@@ -18,6 +20,8 @@ const categories:Record<string,Topic>={
  刷单返利:'part-time',虚假招聘:'part-time',冒充电商客服:'customer',教育退费:'customer',虚假购物:'ticket',注销校园贷:'loan',游戏虚假交易:'game',冒充熟人:'friend',虚假投资理财:'investment',冒充公检法:'authority',助学金诈骗:'scholarship',粉丝福利:'merch'
 }
 export function scenarioFor(category:string,text=''):Topic|undefined{
+ if(/变声|换脸|拟声|克隆.{0,3}声音|合成语音/.test(text))return 'voice'
+ if(/AI.{0,5}(?:插件|内测|写作|论文|助手|工具)/i.test(text))return 'tool'
  if(/演唱会|门票|代抢|内部票/.test(text))return 'ticket'
  if(/奖学金|助学金|助学补助/.test(text))return 'scholarship'
  if(/校园贷|注销贷款/.test(text))return 'loan'
