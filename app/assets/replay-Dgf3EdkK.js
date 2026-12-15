@@ -1,0 +1,1 @@
+import{a3 as c}from"./index-B2ziYJKb.js";let n;function o(e,t){n={topic:e,message:c(t).text.slice(0,400)}}function f(e){const t=n?.topic===e?n.message:"";return n=void 0,t}function l(e,t){let s=t,r=t;const a=/[。；？！\n]/;for(;s>0&&t-s<100&&!a.test(e[s-1]);)s--;for(;r<e.length&&r-t<180&&!a.test(e[r]);)r++;return e.slice(s,r+1).trim()}export{l as e,o as h,f as t};
