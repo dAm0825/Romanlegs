@@ -3,15 +3,14 @@ import { computed } from 'vue'
 import {
   ArrowRight,
   ChevronRight,
-  Sparkles,
   Clock3,
   ShieldCheck,
   CheckCircle2,
   BookOpen,
   History,
 } from '@lucide/vue'
-import LabStrip from '../components/lab/LabStrip.vue'
-import Detector from '../components/Detector.vue'
+import HomeTools from '../components/HomeTools.vue'
+import CampusMap from '../components/CampusMap.vue'
 import TopicCard from '../components/TopicCard.vue'
 import { useNews } from '../lib/api'
 import { progress } from '../lib/store'
@@ -29,33 +28,9 @@ const today = computed(() =>
 </script>
 <template>
   <div class="home">
-    <section class="hero">
-      <picture>
-        <img src="/art/campus.webp" width="2098" height="749" alt="" fetchpriority="high" />
-      </picture>
-      <div class="wrap stage">
-        <div class="hero-copy">
-          <div class="tagline">
-            <Sparkles :size="18" />
-            AI 校园反诈助手
-          </div>
-          <h1>
-            这条消息，
-            <span>
-              靠谱吗
-              <svg viewBox="0 0 154 13" aria-hidden="true">
-                <path d="M2 10Q72 -4 152 6Q129 7 121 11Q62 6 2 12Z" fill="currentColor" />
-              </svg>
-              ？
-            </span>
-          </h1>
-          <p class="intro">AI 拆解可疑话术，标出风险，给你应对建议。</p>
-          <Detector compact />
-        </div>
-      </div>
-    </section>
+    <CampusMap />
     <div class="wrap home-content">
-      <LabStrip />
+      <HomeTools />
       <section>
         <div class="section-head">
           <h2>
@@ -144,81 +119,6 @@ const today = computed(() =>
 <style scoped>
 .home {
   background: linear-gradient(white 48%, #f6f9ff);
-}
-.hero {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(120deg, #f6fbff, #dff2ff 50%, #8bcaff);
-}
-picture,
-picture img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-picture img {
-  object-fit: cover;
-  object-position: 50% 48%;
-}
-.hero:after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 14%;
-  background: linear-gradient(transparent, #ffffffa6 80%, #fff);
-  z-index: -1;
-}
-.stage {
-  display: flex;
-  align-items: center;
-  min-height: clamp(476px, 36vw, 570px);
-  padding-block: 46px 52px;
-}
-.hero-copy {
-  width: 50.7%;
-  max-width: 630px;
-}
-.tagline {
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #2561df;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-}
-.tagline svg {
-  fill: #4f91ff;
-  stroke: #306cf1;
-}
-h1 {
-  font-size: clamp(39px, 3.8vw, 60px);
-  font-weight: 800;
-  line-height: 1.25;
-  margin: 13px 0 14px;
-  letter-spacing: -0.035em;
-  color: #102449;
-}
-h1 span {
-  color: var(--blue);
-  position: relative;
-  white-space: nowrap;
-}
-h1 span svg {
-  width: 77%;
-  position: absolute;
-  bottom: -0.1em;
-  left: -1%;
-  color: #77c5ff;
-  transform: rotate(-1deg);
-}
-.intro {
-  color: #4e6382;
-  font-size: clamp(15px, 1.16vw, 18px);
-  margin-bottom: 28px;
-  letter-spacing: 0.01em;
 }
 .home-content {
   padding-top: 32px;
@@ -364,28 +264,10 @@ aside {
 .privacy:hover {
   color: var(--blue);
 }
-@media (min-width: 1700px) {
-  picture img {
-    object-fit: fill;
-    width: 1660px;
-    left: 50%;
-    transform: translateX(-50%);
-    mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
-  }
-}
+
 @media (max-width: 1170px) {
   .cards {
     gap: 15px;
-  }
-  .stage {
-    min-height: 453px;
-    padding-block: 39px 44px;
-  }
-  .intro {
-    font-size: 14px;
-  }
-  .hero-copy {
-    width: 51%;
   }
   .feed {
     gap: 18px;
@@ -398,20 +280,6 @@ aside {
   }
 }
 @media (max-width: 1000px) {
-  picture img {
-    object-position: 55% center;
-  }
-  .hero-copy {
-    width: 54%;
-  }
-  .stage {
-    min-height: 423px;
-  }
-  .intro {
-    max-width: 25em;
-    line-height: 1.75;
-    margin-bottom: 21px;
-  }
   .article h3 {
     font-size: 15px;
   }
@@ -437,85 +305,13 @@ aside {
   .home-content {
     padding-top: 25px;
   }
-  .hero-copy {
-    width: 53%;
-  }
-  picture img {
-    object-position: 50% 50%;
-    height: 89%;
-    mask-image: linear-gradient(#000 84%, transparent);
-  }
-  .stage {
-    padding-block: 32px 40px;
-  }
   .daily img {
     top: 7%;
     right: 8%;
     width: 145px;
   }
 }
-@media (min-width: 761px) and (max-width: 1150px) {
-  .hero {
-    background: linear-gradient(125deg, #fafcff, #e1f3ff);
-  }
-  picture img {
-    height: min(100%, 40vw);
-    object-position: 62% center;
-    mask-image: linear-gradient(#000 75%, transparent);
-  }
-  .hero-copy {
-    width: 53%;
-  }
-  .stage {
-    padding-block: 33px 42px;
-  }
-}
-@media (min-width: 601px) and (max-width: 760px) {
-  .hero .stage {
-    padding-top: 39px;
-  }
-  .hero .intro {
-    margin-bottom: 48px;
-  }
-  .hero picture {
-    height: 252px;
-  }
-}
 @media (max-width: 760px) {
-  .stage {
-    padding-block: 36px 26px;
-    min-height: 0;
-  }
-  .hero-copy {
-    width: 100%;
-    max-width: none;
-  }
-  .hero {
-    background: linear-gradient(115deg, #fff, #d8f0ff);
-  }
-  picture {
-    height: 285px;
-    overflow: hidden;
-    mask-image: linear-gradient(#000 56%, transparent 100%);
-  }
-  picture img {
-    height: 100%;
-    width: 100%;
-    object-position: 66% center;
-    mask-image: none;
-  }
-  .intro {
-    width: 51%;
-    font-size: 14px;
-    margin-bottom: 26px;
-  }
-  .tagline {
-    font-size: 13px;
-  }
-  h1 {
-    font-size: clamp(27px, 4.7vw, 36px);
-    margin: 10px 0 12px;
-  }
   .training-note {
     display: none;
   }
@@ -569,58 +365,8 @@ aside {
   .shortcuts {
     padding: 19px 0;
   }
-  .intro {
-    display: none;
-  }
-  .stage {
-    padding-block: 25px 30px;
-  }
-  .tagline {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .tagline svg {
-    width: 15px;
-  }
-  h1 {
-    font-size: clamp(30px, 7.8vw, 37px);
-    line-height: 1.28;
-    margin: 9px 0 22px;
-    font-weight: 800;
-  }
-  h1 span {
-    display: block;
-    width: max-content;
-  }
-  picture {
-    height: 199px;
-    mask-image: linear-gradient(#000 70%, transparent);
-  }
-  picture img {
-    object-position: 68% center;
-  }
-  .hero:after {
-    height: 30%;
-  }
-}
-@media (max-width: 415px) {
-  picture {
-    height: 178px;
-  }
-  picture img {
-    object-position: 68% center;
-  }
-  .stage {
-    padding-top: 25px;
-  }
 }
 @media (max-width: 355px) {
-  picture {
-    height: 158px;
-  }
-  h1 {
-    font-size: 26px;
-  }
   .cards {
     gap: 9px;
   }

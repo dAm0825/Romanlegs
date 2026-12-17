@@ -25,7 +25,6 @@ function applyPreview(text: string) {
   load(text, imageDraft.value)
   changed.value = true
 }
-const props = defineProps<{ compact?: boolean }>()
 const router = useRouter()
 const { busy, run, error, cancel } = useTask()
 const input = ref<HTMLTextAreaElement>(),
@@ -43,7 +42,6 @@ const instant = computed(() => {
 })
 const urgentHelp = computed(() => ['money', 'access'].includes(classify(draft.value) || ''))
 const localPreview = computed(() => cleaned.value.items.reduce((n, i) => n + i.count, 0))
-const sampleCount = computed(() => (props.compact ? 3 : 6))
 function load(text: string, image = false) {
   if (busy.value) return
   draft.value = text
@@ -147,7 +145,7 @@ function onInput() {
 }
 </script>
 <template>
-  <div class="detector" :class="{ compact }">
+  <div class="detector">
     <div
       class="writer"
       :class="{ dragging }"
@@ -238,7 +236,7 @@ function onInput() {
       <TriangleAlert :size="16" />
       请先校对识别结果，删除姓名等隐私，再点击检测。
     </div>
-    <div v-if="(draft || !compact) && !busy" class="under">
+    <div v-if="!busy" class="under">
       <button v-if="draft.trim()" class="fine flex preview-link" @click="previewOpen = true">
         <LockKeyhole :size="14" />
         {{ configured === false ? '本地分析' : '可能由云端分析' }} ·
@@ -259,10 +257,10 @@ function onInput() {
         本机保存报告
       </label>
     </div>
-    <div class="samples" v-if="(!compact || !draft) && !busy">
-      <span>{{ compact ? '试一试' : '填入示例' }}</span>
+    <div class="samples" v-if="!busy">
+      <span>填入示例</span>
       <button
-        v-for="item in samples.slice(0, sampleCount)"
+        v-for="item in samples"
         :key="item.label"
         :disabled="busy"
         :aria-pressed="draft === item.text"
@@ -271,7 +269,7 @@ function onInput() {
         {{ item.label }}
       </button>
     </div>
-    <div v-if="!compact" class="tip fine">
+    <div class="tip fine">
       <ShieldCheck :size="16" />
       原图仅在浏览器识别。检测时仅提交处理后的文字，配置大模型时会由模型辅助分析。
     </div>
@@ -415,35 +413,6 @@ textarea {
   background: #eaf2ff;
   border-color: #b4d2ff;
 }
-.compact .writer {
-  border-radius: 21px;
-  box-shadow:
-    0 12px 32px #3277d417,
-    0 2px 5px #3d73d009,
-    0 0 0 4px #ffffff63;
-  border: 1.5px solid #bbd8ff;
-  padding: 19px 18px 16px 21px;
-}
-.compact .writer:focus-within {
-  border-color: #5291ff;
-  box-shadow:
-    0 12px 35px #3277d42d,
-    0 0 0 4px #ffffffa8;
-}
-.compact textarea {
-  height: 78px;
-  min-height: 78px;
-  resize: none;
-  padding-right: 15px;
-}
-.compact .samples button {
-  background: #ffffffa1;
-  border-color: #dae6f9;
-}
-.compact .samples button:hover {
-  background: #fff;
-  border-color: #abcbf4;
-}
 .tip {
   margin-top: 22px;
   align-items: flex-start;
@@ -493,22 +462,14 @@ textarea {
   .tool svg {
     margin-right: 5px;
   }
-  .compact .writer {
-    padding: 16px;
-  }
   .samples {
     gap: 7px;
   }
 }
 @media (max-width: 600px) {
-  .writer,
-  .compact .writer {
+  .writer {
     padding: 14px;
     border-radius: 16px;
-  }
-  .compact textarea {
-    height: 83px;
-    min-height: 83px;
   }
   .writer-actions {
     gap: 10px;
@@ -550,9 +511,6 @@ textarea {
     width: 15px;
     height: 15px;
   }
-  .compact .samples {
-    flex-wrap: nowrap;
-  }
   .wait {
     gap: 9px;
   }
@@ -579,9 +537,6 @@ textarea {
   }
   .go svg {
     display: none;
-  }
-  .compact .samples {
-    justify-content: space-between;
   }
   .samples button {
     padding: 4px 8px;

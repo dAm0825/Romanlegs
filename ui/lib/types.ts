@@ -114,6 +114,7 @@ export interface Profile {
   save: boolean
 }
 export interface Progress {
+  campus?: string[]
   calls?: import('./lab/calls').CallRecord[]
   profile: Profile
   reports: Report[]

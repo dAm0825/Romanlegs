@@ -112,7 +112,7 @@ function confirmClear() {
     </div>
     <Dialog v-if="confirm" title="确认清空本机记录？" @close="confirm = false">
       <p class="subtle mb">
-        当前身份的检测报告、挑战、演练、来电复盘、短课进度和收藏将全部删除，无法恢复。
+        当前身份的地图进度、检测报告、挑战、演练、来电复盘、短课进度和收藏将全部删除，无法恢复。
       </p>
       <div class="actions">
         <button class="btn warn" @click="confirmClear">确认清空</button>
