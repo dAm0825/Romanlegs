@@ -9,7 +9,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: '首页', component: Home },
-    { path: '/lab', name: '线索拼图', component: () => import('./views/lab/Puzzle.vue') },
+    { path: '/lab', name: '话术找茬', component: () => import('./views/lab/Spot.vue') },
     { path: '/lab/qr', name: '二维码透视', component: () => import('./views/lab/Code.vue') },
     { path: '/lab/call', name: '来电剧场', component: () => import('./views/lab/Call.vue') },
     { path: '/scan', name: '风险检测', component: () => import('./views/Scan.vue') },

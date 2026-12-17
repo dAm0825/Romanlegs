@@ -60,8 +60,8 @@ const tips = [
         </div>
         <div class="panel pad link-list">
           <RouterLink class="link" to="/lab">
-            <img src="/art/puzzle.webp" width="36" alt="" />
-            多条消息？试试线索拼图
+            <img src="/art/chat.webp" width="36" alt="" />
+            练习识别骗局，试试话术找茬
             <ArrowRight />
           </RouterLink>
           <RouterLink class="link" to="/lab/qr">

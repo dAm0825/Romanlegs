@@ -19,23 +19,26 @@ import { caseLink } from '../../lib/topics'
 import { configured, request, useTask, isModel } from '../../lib/api'
 import { unsafeResponse } from '../../lib/safety'
 import type { Advice } from '../../lib/types'
-import type { Finding } from '../../lib/lab/chain'
+import type { Exercise } from '../../lib/lab/spot'
 import Dialog from '../Dialog.vue'
-const props = defineProps<{ finding: Finding }>()
-const query = computed(() => props.finding.list.map((r) => r.text).join('。'))
+const props = defineProps<{ exercise: Exercise }>()
+const query = computed(() => props.exercise.lines.map((r) => r[0]).join('。'))
 const { results, loading, error, run, stop, neural } = useLocalSearch(query)
 const { busy, error: cloudError, run: call, cancel } = useTask()
 const modal = ref(false),
   method = ref(false),
   answer = ref(''),
   used = ref(false)
-const chain = computed(() =>
-  props.finding.list.map((r) => r.number + '. ' + r.channel + ' · ' + r.label).join(' → '),
+const risks = computed(() =>
+  props.exercise.lines
+    .map((line) => line[2])
+    .filter(Boolean)
+    .join('、'),
 )
 const prompt = computed(() =>
   [
-    '请帮助学生判断在第几步应该暂停，说明依据和下一步如何独立核实。只给出简短建议。不要推断未发生的损失或身份。',
-    '本机提取的先后顺序为 ' + chain.value,
+    '请结合练习中的风险手法，解释如何独立核实，并给出一句安全的拒绝示范。只给出简短建议。不要推断未发生的损失或身份。',
+    props.exercise.title + '练习中的风险手法包括' + risks.value,
     ...results.value
       .slice(0, 2)
       .map(({ item }) => '本机查到的参考材料《' + item.title + '》' + item.text),
@@ -47,14 +50,14 @@ function resetAnswer() {
   answer.value = ''
   cloudError.value = ''
 }
-watch([chain, prompt, query], resetAnswer)
+watch([prompt, query], resetAnswer)
 function verify() {
   call(
     (signal) => request<Advice>('assistant', { question: prompt.value, history: [] }, signal),
     (result) => {
       used.value =
         isModel(result.provider) && !!result.answer.trim() && !unsafeResponse.test(result.answer)
-      answer.value = used.value ? result.answer : props.finding.story
+      answer.value = used.value ? result.answer : props.exercise.action
       modal.value = false
     },
   )
@@ -87,11 +90,11 @@ function verify() {
         <Search :size="17" />
         {{ error ? '重试语义检索' : '用语义找相似案例' }}
       </button>
-      <p class="fine centered">首次加载约 36 MB，线索留在浏览器里。</p>
+      <p class="fine centered">首次加载约 36 MB，语义匹配在本机完成。</p>
     </div>
     <p v-if="error" class="alert mt" role="alert">{{ error }}</p>
     <p class="fine mt" v-if="!results.length && !loading">
-      未找到足够相关的资料。请补充对方的具体要求，暂缓操作。
+      未找到足够相关的资料。试试语义检索或换一道题。
     </p>
     <details v-for="r in results" :key="r.item.id + neural" class="source">
       <summary>
@@ -115,19 +118,19 @@ function verify() {
     <div v-if="results.length && configured && !loading" class="cloud">
       <button v-if="!answer" class="link" @click="modal = true">
         <Sparkles />
-        让 AI 复核转折点
+        请 AI 示范如何拒绝
         <ArrowRight />
       </button>
       <template v-else>
-        <b>{{ used ? 'DeepSeek 复核' : '本机建议 · 模型未返回可用分析' }}</b>
+        <b>{{ used ? 'DeepSeek 建议' : '本机建议 · 模型未返回可用分析' }}</b>
         <p>{{ answer }}</p>
         <button class="link" @click="modal = true">查看提交摘要</button>
       </template>
     </div>
-    <Dialog v-if="modal" title="核对 AI 复核摘要" @close="resetAnswer">
+    <Dialog v-if="modal" title="核对练习摘要" @close="resetAnswer">
       <p class="subtle mb">
         <LockKeyhole :size="15" />
-        只提交以下渠道、线索类型和公开资料，不包含消息原文。DeepSeek 的建议仅供参考。
+        只提交练习主题、风险手法和匹配的公开资料。DeepSeek 的建议仅供参考。
       </p>
       <p class="note body mb">{{ prompt }}</p>
       <p v-if="cloudError" class="alert mb" role="alert">{{ cloudError }}</p>
@@ -147,9 +150,7 @@ function verify() {
           开启语义检索后，本机 BGE-small-zh-v1.5
           模型会把长消息分段，逐段比较语义相似度，再结合全文关键词排序。部分条目补充了口语化描述，便于识别相近说法。
         </p>
-        <p class="note">
-          相似只代表内容相关。上方的转折点由本机规则标出，不能据此认定对方身份或估算诈骗概率。
-        </p>
+        <p class="note">相似只代表内容相关。请通过独立渠道核实对方身份。</p>
       </div>
     </Dialog>
   </section>

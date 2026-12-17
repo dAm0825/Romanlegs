@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onScopeDispose } from 'vue'
-import { useRouter } from 'vue-router'
 import {
   ArrowRight,
   Camera,
@@ -20,11 +19,9 @@ import {
 import LabHeading from '../../components/lab/LabHeading.vue'
 import CameraReader from '../../components/lab/CameraReader.vue'
 import { posters, inspect, reference, type Poster } from '../../lib/lab/address'
-import { passFragment } from '../../lib/lab/bridge'
 import { readCode } from '../../lib/lab/readCode'
 import { art, courseLink } from '../../lib/topics'
 import { useTask } from '../../lib/api'
-const router = useRouter()
 const { run, busy, error, cancel } = useTask()
 const file = ref<HTMLInputElement>()
 const camera = ref(false)
@@ -98,11 +95,6 @@ function split() {
   if (!value) return
   reset('文本')
   address.value = value
-}
-function transfer() {
-  if (result.value?.kind !== 'web') return
-  passFragment('二维码', result.value.brief)
-  router.push('/lab')
 }
 onMounted(() => {
   sample(posters[0])
@@ -281,11 +273,11 @@ onScopeDispose(() => {
                 <p>{{ n.tip }}</p>
               </div>
             </div>
-            <button class="link carry" @click="transfer">
+            <RouterLink class="link carry" to="/lab?scene=scholarship">
               <Layers />
-              将检查摘要带入线索拼图
+              练习识别扫码陷阱
               <ArrowRight />
-            </button>
+            </RouterLink>
           </section>
         </template>
         <section class="panel pad empty" v-else>

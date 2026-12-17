@@ -1,10 +1,10 @@
 export const labs = [
   {
-    name: '线索拼图',
-    icon: 'puzzle',
+    name: '话术找茬',
+    icon: 'chat',
     to: '/lab',
-    intro: '找出风险转折点',
-    hint: '把分散的消息放在一起，看看对方从哪一句开始改变要求。',
+    intro: '找出可疑话术',
+    hint: '点出消息里的可疑句子，看看对方用了什么手法。',
   },
   {
     name: '二维码透视',

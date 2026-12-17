@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 import {
   History,
   ArrowRight,
@@ -13,10 +12,8 @@ import {
 } from '@lucide/vue'
 import { ending, contrasting, storyFor, type CallRecord } from '../../lib/lab/calls'
 import { art, courseLink, practiceLink } from '../../lib/topics'
-import { passCall } from '../../lib/lab/bridge'
 const props = defineProps<{ record: CallRecord }>()
 defineEmits<{ retry: []; next: [] }>()
-const router = useRouter()
 const story = computed(() => storyFor(props.record.story))
 const branches = computed(() => {
   const s = story.value
@@ -25,10 +22,6 @@ const branches = computed(() => {
     (r) => ({ ...r, source: s.contacts[r.contact] }),
   )
 })
-function look() {
-  passCall(story.value.transcript)
-  router.push('/lab')
-}
 </script>
 <template>
   <section class="review">
@@ -92,10 +85,10 @@ function look() {
       </blockquote>
       <p>{{ story.note }}</p>
       <div class="actions">
-        <button class="link" @click="look">
+        <RouterLink class="link" :to="{ path: '/lab', query: { scene: story.topic } }">
           <Layers />
-          用线索拼图拆解台词
-        </button>
+          试试话术找茬
+        </RouterLink>
         <RouterLink v-if="story.topic" class="link" :to="practiceLink(story.topic)">
           <MessagesSquare />
           练习如何拒绝

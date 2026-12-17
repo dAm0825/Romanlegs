@@ -1,1 +1,0 @@
-import{b as n}from"./index-DaVxI5FJ.js";const r=["聊天","短信","来电","群聊","网页","二维码","截图","检测报告"];let a=[];function c(t,e){a=[{channel:t,text:n(e).text}]}function o(t){a=t.map(e=>({channel:"来电",text:n(e).text}))}function p(){const t=a;return a=[],t}export{o as a,r as c,c as p,p as r};

@@ -114,10 +114,6 @@ function openLatest() {
 </script>
 <template>
   <div class="wrap view challenge">
-    <RouterLink to="/academy" class="back">
-      <ArrowLeft />
-      反诈课堂
-    </RouterLink>
     <div v-if="loading" class="empty">
       <LoaderCircle class="spin" />
       正在获取挑战题目

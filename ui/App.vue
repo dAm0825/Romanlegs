@@ -14,6 +14,7 @@ import {
   ScanLine,
   MessagesSquare,
   BookOpen,
+  Trophy,
   ChartNoAxesColumn,
   History,
   Phone,
@@ -35,14 +36,14 @@ const navigation = [
   { path: '/practice', label: '情景演练', icon: MessagesSquare },
   { path: '/cases', label: '真实案例', icon: History },
   { path: '/academy', label: '反诈课堂', icon: BookOpen },
+  { path: '/challenge', label: '每日挑战', icon: Trophy },
   { path: '/dashboard', label: '成长记录', icon: ChartNoAxesColumn },
 ]
 function active(path: string) {
   return (
     path === route.path ||
     (path === '/lab' && route.path.startsWith('/lab/')) ||
-    (path === '/scan' && route.path.startsWith('/report/')) ||
-    (path === '/academy' && route.path === '/challenge')
+    (path === '/scan' && route.path.startsWith('/report/'))
   )
 }
 function close() {
@@ -105,10 +106,6 @@ function toggleMenu() {
         >
           <component :is="n.icon" />
           {{ n.label }}
-        </RouterLink>
-        <RouterLink to="/challenge" class="compact-link" @click="close">
-          <BookOpen />
-          每日挑战
         </RouterLink>
         <RouterLink to="/profile" class="compact-link" @click="close">
           <Settings2 />
@@ -220,7 +217,7 @@ nav a,
 }
 .top-row {
   height: 76px;
-  gap: clamp(24px, 3.5vw, 58px);
+  gap: clamp(24px, 2.75vw, 44px);
 }
 .brand {
   gap: 9px;
@@ -232,7 +229,7 @@ nav a,
 }
 nav {
   height: 100%;
-  gap: clamp(16px, 1.8vw, 31px);
+  gap: clamp(16px, 1.8vw, 26px);
   white-space: nowrap;
 }
 nav a {
@@ -394,15 +391,15 @@ footer {
   color: var(--blue);
   font-weight: 550;
 }
-@media (max-width: 1220px) {
+@media (max-width: 1300px) {
   .top-tools {
     gap: 15px;
   }
   .top-row {
-    gap: 28px;
+    gap: 24px;
   }
   nav {
-    gap: 20px;
+    gap: clamp(14px, 4vw - 26px, 20px);
   }
   .account-name {
     display: none;
@@ -413,6 +410,17 @@ footer {
   }
   .brand img {
     width: 33px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .top-row {
+    gap: 18px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  .top-tools {
+    gap: 11px;
   }
 }
 @media (max-width: 1000px) {
